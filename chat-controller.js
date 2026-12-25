@@ -31,16 +31,20 @@
       view.bubble(u);
       const q = followed ? resolved : text;
       try {
+        const natural = typeof Natural !== 'undefined' && Natural.reply(u.text);
+        if (natural) { publish(natural, u.text); return; }
         const ctx = { q, raw: u.text, ...(await sources()) };
         for (const step of steps) {
           const out = await step(ctx);
           if (!out) continue;
-          const done = FINISH[out.finish](out.reply, u, q, followed);
+          let done = FINISH[out.finish](out.reply, u, q, followed);
+          if (typeof Natural !== 'undefined') done = Natural.clarify(done);
           publish(typeof Tone === 'undefined' ? done : Tone.apply(done, u.text), u.text);
           if (out.art) openArt(out.reply.art);
           return;
         }
-        publish({ text: 'جوابی برای این پیام پیدا نکردم.', src: 'نمی‌دانم', unknown: true }, u.text);
+        const none = { text: 'جوابی برای این پیام پیدا نکردم.', src: 'نمی‌دانم', unknown: true };
+        publish(typeof Natural === 'undefined' ? none : Natural.clarify(none), u.text);
       } catch (e) {
         // خطا نباید کادر پیام را قفل نگه دارد
         console.error(e);
