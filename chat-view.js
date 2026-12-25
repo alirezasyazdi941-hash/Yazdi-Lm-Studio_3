@@ -70,6 +70,18 @@
         add('بیشتر ▾', b => { b.textContent = t.classList.toggle('fold') ? 'بیشتر ▾' : 'کمتر ▴'; });
         add('📖 خواندن', () => CANVAS.open({ title: 'متن', lang: 'text', code: m.text }));
       }
+      if (m.reader) {
+        add('📕 متن کامل', async b => {
+          const t = await window.Reader?.fullText(m.reader.book);
+          if (t) CANVAS.open({ title: 'متن کامل — ' + t.name, lang: 'text', code: t.text });
+          else b.textContent = 'فایل را دوباره پیوست کن';
+        });
+        const n = m.reader.parts, fa = x => x.toLocaleString('fa');
+        if (n) {
+          if (n > 3) add(`➖ ${fa(n - 1)} بخش`, () => onRetry(`خلاصه کتاب در ${n - 1} بخش`));
+          if (n < 40) add(`➕ ${fa(n + 1)} بخش`, () => onRetry(`خلاصه کتاب در ${n + 1} بخش`));
+        }
+      }
       if (m.transient) acts.textContent = '';
       if (acts.children.length) d.appendChild(acts);
     }

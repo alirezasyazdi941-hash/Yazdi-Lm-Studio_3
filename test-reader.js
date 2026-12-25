@@ -21,3 +21,28 @@ assert.match(R.answer({ ...src, total: 10 }, 'خلاصه کن').text, /۳ صفح
 const eng = { name: 'e.pdf', paged: true, total: 1, pages: [{ n: 1, text: 'Particle Swarm Optimization\nAbstract\nThis paper proposes particle swarm optimization for continuous problems.\nEach particle updates its velocity and position at every iteration.\nThe inertia weight controls how much of the previous velocity is kept.' }] };
 assert.match(R.answer(eng, 'در این فایل وزن اینرسی چیست؟').text, /inertia weight/);
 console.log('reader: OK');
+
+/* واژگان، حل‌کننده و منطق */
+const fs = require('fs'), J = f => JSON.parse(fs.readFileSync(__dirname + '/' + f));
+R.setLexicon({ syn: J('lex-fa-syn.json'), ant: J('lex-fa-ant.json'), en: J('lex-fa-en.json') });
+const lab = { name: 'lab.txt', paged: true, total: 1, pages: [{ n: 1, text: 'سقراط انسان است.\nهر انسان فانی است.\nتمرین ۱: ترکیب 10 از 3 را حساب کنید\nهوا در زمستان سرد است و برف در کوهستان می‌بارد.' }] };
+const b = q => R.answer(lab, q).text;
+assert.match(b('در این متن آیا سقراط فانی است؟'), /^\*\*بله/);
+assert.match(b('تمرین‌های این فایل را حل کن'), /120/);
+assert.match(b('متضاد سرد در این متن'), /گرم/);
+assert.match(b('واژه‌نامه این فایل'), /•/);
+console.log('reader tools: OK');
+
+/* خلاصه‌ی کامل، تعداد بخش و پاک‌سازی نشانه‌ها */
+const long = { name: 'long.pdf', paged: true, total: 42, book: 1, pages: Array.from({ length: 42 }, (_, i) => ({ n: i + 1, text: `عنوان تکراری\n\uF0D8 در صفحه‌ی شماره ${i} الگوریتم ذرات موضوع ویژه${i} را با جزئیات کامل بررسی می‌کند.\n\uF0D8 ذره‌ها در این مرحله‌ی ${i} سرعت و مکان تازه‌ی خود را محاسبه می‌کنند.` })) };
+const sum = q => R.answer(long, q);
+assert.strictEqual(sum('خلاصه کتاب').reader.parts, 14);
+assert.strictEqual(sum('خلاصه کامل کتاب').reader.parts, 14);
+assert.strictEqual(sum('خلاصه کتاب در ۷ بخش').reader.parts, 7);
+assert.strictEqual(sum('خلاصه جامع کتاب در شش بخش').reader.parts, 6);
+assert.doesNotMatch(sum('خلاصه کتاب').text, /[\uE000-\uF8FF…]/);
+assert.match(sum('خلاصه کتاب').text, /📌 منبع: کتاب ۱ «long\.pdf» — ۴۲ صفحه/);
+const S = require('./storage.js');
+assert(S.match('گزارش حافظه') && S.match('حجم برنامه') && !S.match('حجم کره چقدر است'));
+assert.strictEqual(S.measure('اب'), 4);
+console.log('summary+storage: OK');

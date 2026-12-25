@@ -119,6 +119,7 @@
   }
 
   async function ocr(file, progress) {
+    if (globalThis.AYLM_RESEARCH) throw Error('حالت پژوهشی: خواندن متن تصویر (OCR) خاموش است');
     await loadTess(); onProgress = progress;
     if (!worker) {
       worker = Tesseract.createWorker(['fas', 'eng'], 1, {
@@ -142,6 +143,7 @@
   }
 
   async function ocrDetailed(file, progress) {
+    if (globalThis.AYLM_RESEARCH) throw Error('حالت پژوهشی: خواندن متن تصویر (OCR) خاموش است');
     await loadTess(); onProgress = progress;
     if (!worker) {
       worker = Tesseract.createWorker(['fas', 'eng'], 1, {

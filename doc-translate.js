@@ -160,6 +160,7 @@
     }
 
     async function book(id, to) {
+      if (globalThis.AYLM_RESEARCH) return command({ cmd: 'start' });
       await BOOK.ready;
       const b = BOOK.info(id);
       if (!b) return reply(id ? 'این شماره‌ی کتاب در کتابخانه نیست. بنویس: کتاب‌ها' : 'اول فایل PDF یا متنی را پیوست کن، بعد بنویس: ترجمه کامل');
@@ -170,6 +171,7 @@
     }
 
     async function textFile(name, body, to) {
+      if (globalThis.AYLM_RESEARCH) return command({ cmd: 'start' });
       await ready;
       const pages = [];
       let cur = '';
@@ -179,6 +181,7 @@
     }
 
     async function command(c) {
+      if (globalThis.AYLM_RESEARCH && ['start', 'resume'].includes(c.cmd)) return reply('ترجمه‌ی کامل سند به سرویس بیرونی نیاز دارد و در حالت پژوهشی خاموش است. واژه و عبارت کوتاه را واژه‌نامه‌ی داخلی ترجمه می‌کند.');
       await ready;
       if (c.cmd === 'start') return book(c.id, c.to);
       if (c.cmd === 'email') { set('aylm.tr.email', c.email); return reply(c.email ? 'ایمیل ثبت شد و همراه درخواست‌های ترجمه به MyMemory فرستاده می‌شود. حالا بنویس: ادامه ترجمه' : 'ایمیل ترجمه حذف شد.'); }

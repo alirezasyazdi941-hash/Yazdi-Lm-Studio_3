@@ -1,15 +1,212 @@
 # Alireza Yazdi LM
 
-## نسخه ۲۲
-- دستیار خواننده (reader.js): «خلاصه کتاب»، «خلاصه فصل ۲»، «خلاصه صفحه ۵ تا ۱۰»، «موضوع این متن چیست؟»، «نکات مهم»، «فهرست کتاب»، «در این فایل … چیست؟»
-- سؤال همراه PDF بعد از خوانده‌شدن خودکار جواب داده می‌شود.
-- بدون مدل بزرگ جواب‌ها استخراجی‌اند (جمله‌های خود متن).
+دستیار فارسیِ درون‌مرورگری، بدون مدل بیرونی · A Persian in-browser assistant with no external models.
+نویسنده · Author: Alireza Pourhossein Yazdi · راهنمای مشارکت · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## نسخه ۲۰
-- کتابخانه‌ی چندکتابی: کتاب‌ها · کتاب ۲ · حذف کتاب ۲
-- ترجمه‌ی کامل سند (doc-translate.js): ترجمه کامل · ادامه ترجمه · توقف ترجمه · ترجمه صفحه ۳ · دانلود ترجمه · ایمیل ترجمه: …
-- سهمیه‌ی MyMemory: روزی ۵٬۰۰۰ نویسه، با ایمیل ۵۰٬۰۰۰. اگر «مدل بزرگ» تنظیم شده باشد، ترجمه با آن انجام می‌شود.
+## تاریخچه‌ی نسخه‌ها · Version history
 
+### نسخه ۲۳ · v23
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| خلاصه‌ی کامل در ۶ تا ۲۰ بخش، متناسب با تعداد صفحه؛ «خلاصه کتاب در ۷ بخش» و دکمه‌های ➖ ➕ · Proportional, adjustable multi-section summary | خلاصه‌ی قبلی کوتاه بود · The earlier summary was too short |
+| جمله‌ها بریده نمی‌شوند؛ نشانه‌های خراب فونت (▤) پاک می‌شوند · No truncation; broken bullet glyphs removed | متن در گوشی ناخوانا و ناقص دیده می‌شد · Seen broken on the phone |
+| دکمه‌ی «📕 متن کامل» · Full-text reader button | خواندن کل فایل با یک لمس · Read the whole file with one tap |
+| خط «📌 منبع» با نام فایل و شماره‌ی صفحه‌ها · Exact source line | استناد در کار دانشگاهی · Academic citation |
+| «گزارش حافظه» و حجم هر منبع (storage.js) · Storage report | دانستن اینکه چه چیزی چقدر جا گرفته · Show what occupies space |
+| CONTRIBUTING.md و این جدول‌ها · Contributor guide and history | مستندسازی پژوهش · Research documentation |
+
+### نسخه ۲۲ · v22
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| دستیار خواننده (reader.js): خلاصه، موضوع، فصل، فهرست، نکته‌ها، پرسش از فایل · Reader assistant | سؤال درباره‌ی PDF از اینترنتِ بی‌ربط جواب می‌گرفت · PDF questions got unrelated web answers |
+| جواب خودکار به سؤالِ همراه فایل · Deferred answer to the attached question | سؤال همراه PDF کنار گذاشته می‌شد · It was being dropped |
+| واژه‌نامه‌ها، حل‌کننده‌ها و منطق داخلی در خواننده · Lexicons, solvers, logic | تقویت فهم و استدلال بدون مدل بیرونی · Stronger answers without external models |
+| حالت پژوهشی (research.js): API، MyMemory، امبدینگ و OCR خاموش · Research mode | پژوهش دانشگاهی بدون مدل بیرونی؛ PDF اسکنی خوانده نمی‌شود · No external models; scanned PDFs are not read |
+
+### نسخه ۲۱ · v21
+شماره‌ی کش `sw.js` برابر v21.0 بود؛ فهرست تغییرها در مخزن ثبت نشده است.
+The service-worker cache was v21.0; no change list was recorded.
+
+### نسخه ۲۰ · v20
+| تغییر · Change | کاربرد · Purpose |
+|---|---|
+| کتابخانه‌ی چندکتابی · Multi-book library | نگه‌داشتن چند کتاب با شماره · Keep several numbered books |
+| ترجمه‌ی کامل سند (doc-translate.js) · Whole-document translation | ترجمه‌ی صفحه‌به‌صفحه و دانلود؛ در حالت پژوهشی خاموش · Page-by-page; off in research mode |
+
+### نسخه‌های پیشین · Earlier versions
+دلیل‌ها فقط تا جایی نوشته شده که از مستندات مخزن برمی‌آید. · Purposes are stated only as far as the repository documents them.
+
+| نسخه · Version | تغییر · Change |
+|---|---|
+| v18 | روتر چندنیتی، کالیبراسیون اطمینان، تقویت تجزیه و منطق فارسی، اصلاح OCR، کانتکست بلندتر، ۶ لایه‌ی حافظه (از test-v18.js) · Multi-intent router, calibration, parser/logic upgrades, longer context, 6-layer memory |
+| v16 | آزمون منطق شرطی و شواهد (test-v16.js) · Conditional logic and evidence tests |
+| v11 | پروژه‌های کدنویسی، اصلاح خطای نحوی، کنواس · Coding projects, syntax fixes, canvas |
+| v10 | دستیار کدنویسی و کنواس · Coding assistant and canvas |
+| v9 | دستیار دستور زبان و توکنایزر · Grammar and tokenizer assistants |
+| v8 | دستیار وب · Web assistant |
+| v7 | توکن فارسی خوانا · Readable Persian tokens |
+| v6 | مسیریاب ریاضی و منطق · Math and logic routing |
+| v5 | بازیابی معنایی · Semantic retrieval |
+| v1–v4, v12–v15, v17, v19 | ثبت نشده · Not recorded |
+
+## حجم فایل‌ها · File sizes
+اندازه‌گیری از مخزن در نسخه‌ی ۲۳ (بدون README.md). برای داده‌های روی گوشی در برنامه بنویس: **گزارش حافظه**.
+Measured from the repository at v23 (README.md excluded). For on-device data type **گزارش حافظه** in the app.
+
+**144 فایل · files — 6.01 MB**
+
+<details><summary>فهرست کامل · Full list</summary>
+
+| File | Size |
+|---|---|
+| `alireza-yazdi-mini.bin` | 4.15 MB |
+| `chunks.js` | 461.6 KB |
+| `lex-fa-syn.json` | 179.9 KB |
+| `alireza-yazdi-atlas-train.jsonl` | 105.2 KB |
+| `atlas-data.js` | 104.9 KB |
+| `neurosym.js` | 95.5 KB |
+| `icon-512.png` | 51.5 KB |
+| `alireza-yazdi-mini.json` | 49.0 KB |
+| `icon-maskable-512.png` | 42.1 KB |
+| `fa-lex.js` | 30.6 KB |
+| `reader.js` | 27.9 KB |
+| `reason.js` | 23.0 KB |
+| `fa-logic.js` | 22.0 KB |
+| `coder-projects.js` | 20.8 KB |
+| `router.js` | 20.5 KB |
+| `knowledge.js` | 17.9 KB |
+| `coder-site.js` | 17.6 KB |
+| `hybrid.js` | 16.9 KB |
+| `nader-lex.json` | 16.6 KB |
+| `icon-192.png` | 16.0 KB |
+| `book.js` | 15.9 KB |
+| `fa-parse.js` | 15.6 KB |
+| `doc-translate.js` | 14.1 KB |
+| `apple-touch-icon.png` | 13.6 KB |
+| `test-v18.js` | 13.2 KB |
+| `assistant.js` | 12.7 KB |
+| `index.html` | 11.4 KB |
+| `semantic.js` | 11.3 KB |
+| `skills.js` | 10.8 KB |
+| `web.js` | 10.8 KB |
+| `llm-worker.js` | 10.6 KB |
+| `chat-steps.js` | 10.5 KB |
+| `logic-parse.js` | 10.3 KB |
+| `engine.js` | 9.8 KB |
+| `model-manager.js` | 9.8 KB |
+| `mathx.js` | 9.7 KB |
+| `coder-fix.js` | 9.5 KB |
+| `attach.js` | 9.5 KB |
+| `translator.js` | 9.2 KB |
+| `evidence.js` | 8.9 KB |
+| `canvas.js` | 8.9 KB |
+| `exam.js` | 8.6 KB |
+| `expert-lang.js` | 8.6 KB |
+| `scales.js` | 8.4 KB |
+| `lex-fa-en.json` | 8.4 KB |
+| `chat-files.js` | 8.1 KB |
+| `style.css` | 8.0 KB |
+| `grammar.js` | 7.9 KB |
+| `agents.js` | 7.9 KB |
+| `coder.js` | 7.7 KB |
+| `RESEARCH.md` | 7.4 KB |
+| `storage.js` | 6.9 KB |
+| `chat-view.js` | 6.9 KB |
+| `app.js` | 6.8 KB |
+| `planner.js` | 6.5 KB |
+| `turing.html` | 6.2 KB |
+| `learn.js` | 6.1 KB |
+| `chat-chips.js` | 6.0 KB |
+| `coder-lib.js` | 6.0 KB |
+| `logic-engine.js` | 5.9 KB |
+| `fa-token.js` | 5.7 KB |
+| `memory-manager.js` | 5.5 KB |
+| `test-reader.js` | 5.1 KB |
+| `natural.js` | 4.9 KB |
+| `tone.js` | 4.9 KB |
+| `sources.js` | 4.9 KB |
+| `chat-settings.js` | 4.8 KB |
+| `lang-en.json` | 4.6 KB |
+| `sources-ui.js` | 4.6 KB |
+| `lex-fa-ant.json` | 4.5 KB |
+| `test-logic.js` | 4.4 KB |
+| `test-coder.js` | 4.3 KB |
+| `logic-solve.js` | 4.3 KB |
+| `chat-controller.js` | 4.2 KB |
+| `test-reason.js` | 4.2 KB |
+| `chat-intents.js` | 4.0 KB |
+| `tokenizer.js` | 4.0 KB |
+| `conversation-manager.js` | 3.9 KB |
+| `norm.js` | 3.8 KB |
+| `test-brain.js` | 3.8 KB |
+| `CONTRIBUTING.md` | 3.7 KB |
+| `sw.js` | 3.5 KB |
+| `exam-sample-1.txt` | 3.4 KB |
+| `test.js` | 3.4 KB |
+| `lab.js` | 3.2 KB |
+| `test-semantic.js` | 3.2 KB |
+| `brain.js` | 3.2 KB |
+| `agent-executor.js` | 3.1 KB |
+| `logic-lex.js` | 3.1 KB |
+| `lang-fa.json` | 3.0 KB |
+| `math-notes.json` | 2.9 KB |
+| `wordmath.js` | 2.9 KB |
+| `test-token.js` | 2.5 KB |
+| `brain-intent.js` | 2.5 KB |
+| `test-web.js` | 2.4 KB |
+| `exam-solvers.js` | 2.4 KB |
+| `test-doc-translate.js` | 2.4 KB |
+| `test-parser.js` | 2.3 KB |
+| `bm25.js` | 2.3 KB |
+| `bench.js` | 2.2 KB |
+| `eval-retrieval.js` | 2.1 KB |
+| `task-planner.js` | 2.1 KB |
+| `idb-store.js` | 2.1 KB |
+| `logic-cond.js` | 2.1 KB |
+| `expert-core.js` | 2.1 KB |
+| `test-sources.js` | 2.0 KB |
+| `test-grammar.js` | 2.0 KB |
+| `eval-decoding.js` | 1.9 KB |
+| `test-chat.js` | 1.9 KB |
+| `logic-form.js` | 1.8 KB |
+| `test-hybrid.js` | 1.6 KB |
+| `exam-sample-2.txt` | 1.6 KB |
+| `test-book.js` | 1.6 KB |
+| `chat-book.js` | 1.6 KB |
+| `editor.js` | 1.6 KB |
+| `test-learn.js` | 1.5 KB |
+| `modes.js` | 1.4 KB |
+| `brain-setup.js` | 1.4 KB |
+| `test-agents.js` | 1.4 KB |
+| `bench-dev.txt` | 1.3 KB |
+| `test-exam.js` | 1.3 KB |
+| `quality.js` | 1.3 KB |
+| `memory-samples.js` | 1.2 KB |
+| `eval-semantic.js` | 1.2 KB |
+| `test-router.js` | 1.1 KB |
+| `memory.js` | 1.1 KB |
+| `.github/workflows/unzip.yml` | 1.1 KB |
+| `bench-test.txt` | 1.0 KB |
+| `test-scales.js` | 1.0 KB |
+| `eval-exam.js` | 0.9 KB |
+| `test-assistant.js` | 0.9 KB |
+| `tool-registry.json` | 0.8 KB |
+| `test-planner.js` | 0.8 KB |
+| `test-v16.js` | 0.7 KB |
+| `server.js` | 0.7 KB |
+| `conversation.js` | 0.7 KB |
+| `manifest.webmanifest` | 0.7 KB |
+| `test-html.js` | 0.6 KB |
+| `research.js` | 0.5 KB |
+| `package.json` | 0.4 KB |
+| `eval-results.txt` | 0.4 KB |
+| `pwa.js` | 0.3 KB |
+| `eval-decoding-results.txt` | 0.3 KB |
+| `metadata.json` | 0.2 KB |
+
+</details>
+
+## جزئیات فنی · Technical notes
 Persian chat assistant by Alireza Pourhossein Yazdi. Flat, static, runs fully in the browser.
 
 - Neuro-symbolic logic (`neurosym.js`): a small neural word tagger turns Persian sentences into facts and rules; a forward-chaining engine (modus ponens / tollens, negation, contradiction, open world) answers with a proof. The tagger is trained on synthetic sentences only, separately from the language model; check the shown parse for free-form wording
@@ -39,10 +236,10 @@ Tests (Node.js): `node test.js` for the core suite, all suites: `for f in test*.
 Parser: `fa-lex.js` (normalize, verbs), `fa-parse.js` (roles), `fa-logic.js` (first-order logic and proof). Chat: `تجزیه: …`, `منطق: …`. Rule-based. Test: `node test-parser.js`
 
 ## Attachments
-`attach.js`: images, camera, files and video/audio. Text inside images is read on the device with Tesseract.js (fas+eng, downloaded from jsDelivr on first use). Describing a picture needs an OpenAI-compatible vision model (settings checkbox). Video/audio are played, not analysed.
+`attach.js`: images, camera, files and video/audio. OCR and external vision models are disabled in research mode (since v23 docs / v22 code). Video/audio are played, not analysed.
 
 ## Book reading (scanned PDF)
-`book.js`: attach a PDF in chat. Scanned pages are read on the device with Tesseract (fas+eng) and kept in IndexedDB; answers quote the page and show its image. Reading is resumable. OCR garbles formulas, so check the page image. Do not commit copyrighted books to the repo. Test: `node test-book.js`
+`book.js`: attach a PDF in chat. Text pages are kept in IndexedDB; scanned pages are not read in research mode (OCR off); answers quote the page and show its image. Reading is resumable. OCR garbles formulas, so check the page image. Do not commit copyrighted books to the repo. Test: `node test-book.js`
 
 ## Exam questions
 `exam.js`: paste 4-option questions (optional line `پاسخ: n`) for answers with evidence, abstention and a konkur score. Test: `node test-exam.js`

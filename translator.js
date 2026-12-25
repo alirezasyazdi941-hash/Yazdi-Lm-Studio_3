@@ -56,6 +56,7 @@
   const entities = t => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   /* یک تکه (تا ۵۰۰ بایت). ترجمه‌ی ماشینی بر حافظه‌ی ترجمه‌ی مردمی مقدم است (آن گاهی پرت است) */
   async function one(c, from, to, email) {
+    if (globalThis.AYLM_RESEARCH) throw Error('حالت پژوهشی: سرویس ترجمه‌ی بیرونی خاموش است');
     const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(c)}&langpair=${from}|${to}` + (email ? '&de=' + encodeURIComponent(email) : ''), { signal: AbortSignal.timeout(20000) });
     const data = await res.json().catch(() => null);
     const got = data?.responseData?.translatedText;

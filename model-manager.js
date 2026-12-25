@@ -19,7 +19,7 @@
       return val;
     };
 
-    const getConfig = () => memory?.getPref?.('apiCfg', {}) || {};
+    const getConfig = () => root.AYLM_RESEARCH ? {} : memory?.getPref?.('apiCfg', {}) || {};
     const setConfig = cfg => {
       if (memory?.setPref) memory.setPref('apiCfg', cfg);
       notify();
@@ -150,6 +150,7 @@
     }
 
     async function generateRemote(last, recentTurns = []) {
+      if (root.AYLM_RESEARCH) throw Error('در حالت پژوهشی مدل بیرونی غیرفعال است');
       const cfg = getConfig();
       if (!cfg.url || !cfg.model) throw Error('مدل بزرگ تنظیم نشده است');
       const c = new AbortController(), t = setTimeout(() => c.abort(), 45000);

@@ -114,6 +114,7 @@
     return cache.get(k);
   }
   async function loadEmbeddings(progress) {
+    if (globalThis.AYLM_RESEARCH) throw Error('در حالت پژوهشی مدل امبدینگ بیرونی غیرفعال است');
     const tf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/+esm');
     extract = await tf.pipeline('feature-extraction', 'Xenova/multilingual-e5-small', { dtype: 'q8', device: 'wasm', progress_callback: progress });
   }

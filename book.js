@@ -103,7 +103,7 @@
   }
 
   function fixPdfText(raw) {
-    let t = String(raw || '').normalize('NFKC');
+    let t = String(raw || '').normalize('NFKC').replace(/[\uE000-\uF8FF]/g, '•');
     if (root.FaNorm?.fixZwnjSpacing) t = t.split('\n').map(l => root.FaNorm.fixZwnjSpacing(l)).join('\n');
     if (root.EVIDENCE?.ocrFixDeep) return root.EVIDENCE.ocrFixDeep(t).text;
     if (root.EVIDENCE?.ocrFix) return root.EVIDENCE.ocrFix(t);
@@ -113,7 +113,7 @@
   async function readPage(b, n) {
     const raw = (await (await (await open(b)).getPage(n)).getTextContent()).items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('').trim();
     const cleaned = fixPdfText(raw);
-    if (cleaned.length > 80) return cleaned;
+    if (cleaned.length > 80 || root.AYLM_RESEARCH) return cleaned;   // حالت پژوهشی: بدون OCR
     // افزایش رزولوشن رندر اسکن به 2000px تا OCR حروف و نقاط فارسی را دقیق‌تر تشخیص دهد
     const c = await render(b, n, 2000), blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
     c.width = c.height = 1;

@@ -11,7 +11,7 @@
         const info = BOOK.info(id);
         if (!info || !window.Reader) return;
         Reader.setBook(id);
-        const r = await Reader.handle(q, models, conversation) || await Reader.handle('در این فایل ' + q, models, conversation);
+        const r = await Reader.handle(q) || await Reader.handle('در این فایل ' + q);
         if (r) view.bubble(conversation.addAssistant({ ...r, text: 'جواب سؤالت «' + q + '»:\n\n' + r.text }));
       } catch (e) { view.bubble(conversation.addAssistant({ text: 'نتوانستم سؤال همراه فایل را جواب بدهم: ' + e.message, src: 'خطا', steps: ['دستیار خواننده'] })); }
     }
@@ -93,7 +93,7 @@
         r.steps = ['ارسال تصویر به مدل بینایی'];
       } else if (all && doc && !pdf && !texts.some(t => t.image)) {
         r = await docs.textFile(texts.map(t => t.name).join('، '), all, doc.to);
-      } else if (all && q && window.Reader && (window.Reader.setFile(texts.map(t => t.name).join('، '), all), r = await window.Reader.handle(q, models, conversation))) {
+      } else if (all && q && window.Reader && (window.Reader.setFile(texts.map(t => t.name).join('، '), all), r = await window.Reader.handle(q))) {
         /* خواننده جواب داد */
       } else if (all) {
         window.Reader?.setFile(texts.map(t => t.name).join('، '), all);

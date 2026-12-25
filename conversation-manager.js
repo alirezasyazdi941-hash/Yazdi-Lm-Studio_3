@@ -51,6 +51,7 @@
         pages: reply.pages,
         book: reply.book,
         dl: reply.dl,
+        reader: reply.reader,
         art: reply.art,
         confidence: reply.confidence,
         calibration: reply.calibration,

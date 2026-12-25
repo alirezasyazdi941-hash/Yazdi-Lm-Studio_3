@@ -13,7 +13,7 @@
     SOURCES.set(docs); const box = $('slist'); box.textContent = '';
     for (const d of docs) {
       const row = document.createElement('div'), t = document.createElement('span'), b = document.createElement('button');
-      row.className = 'litem'; t.textContent = `${d.name} · ${d.cat} · ${d.chunks.length} تکه`; b.type = 'button'; b.textContent = 'حذف';
+      row.className = 'litem'; t.textContent = `${d.name} · ${d.cat} · ${d.chunks.length} تکه · ${window.Storage_ ? Storage_.size(Storage_.measure(d)) : ''}`; b.type = 'button'; b.textContent = 'حذف';
       b.onclick = async () => { if (!confirm('منبع حذف شود؟\n' + d.name)) return; docs = docs.filter(x => x !== d); draw(); await db(s => s.delete(d.id)).catch(() => say('حذف ذخیره نشد')); };
       row.append(t, b); box.appendChild(row);
     }

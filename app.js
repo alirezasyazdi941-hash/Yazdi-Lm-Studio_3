@@ -11,7 +11,7 @@
     set(k, v) { try { localStorage.setItem('aylm.' + k, JSON.stringify(v)); } catch {} }
   };
   const showStatus = st => {
-    $('mode').textContent = st.modeText + ' · نسخه ۲۲';
+    $('mode').textContent = st.modeText + ' · نسخه ۲۳';
     $('mstat').textContent = st.modelLabel;
   };
 

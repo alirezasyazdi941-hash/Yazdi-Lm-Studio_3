@@ -41,7 +41,7 @@
     async function reader({ raw }) {
       const key = s => HYB.norm(String(s).replace(/[؟?!.]/g, '')).trim();
       if (WEB.match(raw.trim()) || bot.memory.taught.some(t => !t.note && key(t.q) === key(raw))) return null;
-      const reply = await window.Reader?.handle(raw, models, conversation);
+      const reply = window.Storage_?.match(raw) ? await window.Storage_.build() : await window.Reader?.handle(raw);
       return reply ? { reply, finish: 'web' } : null;
     }
 
@@ -119,7 +119,7 @@
       const cited = own_src && fromPdf?.pages ? { ...own_src, pages: fromPdf.pages, book: fromPdf.book } : own_src;
       const st = models.getStatus();
 
-      const fromReader = !proved && !unclear && !command && !own && !fromPdf && !HYB.smalltalk(q) ? await window.Reader?.loose(q, models, conversation) : null;
+      const fromReader = !proved && !unclear && !command && !own && !fromPdf && !HYB.smalltalk(q) ? await window.Reader?.loose(q) : null;
 
       if (unclear) r = unclear;
       else if (fromReader) r = fromReader;
