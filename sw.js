@@ -1,5 +1,5 @@
 /* Alireza Yazdi LM — کار آفلاین. بعد از هر تغییر، VERSION را یک عدد بالا ببر. */
-const VERSION = 'aylm-v26.0';
+const VERSION = 'aylm-v27.0';
 const FILES = [
  "./",
  "agent-executor.js",
@@ -36,6 +36,7 @@ const FILES = [
  "chat-book.js",
  "reader.js",
  "file-intent.js", "focus.js", "anatomy.js", "cortex.js",
+ "condense.js", "ocr-switch.js", "safety.js", "advisor.js", "study.js", "anatomy.html", "brain-map.js",
  "storage.js",
  "session-memory.js",
  "memory-size.js",

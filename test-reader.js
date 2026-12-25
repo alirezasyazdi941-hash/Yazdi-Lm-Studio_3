@@ -36,8 +36,8 @@ console.log('reader tools: OK');
 /* خلاصه‌ی کامل، تعداد بخش و پاک‌سازی نشانه‌ها */
 const long = { name: 'long.pdf', paged: true, total: 42, book: 1, pages: Array.from({ length: 42 }, (_, i) => ({ n: i + 1, text: `عنوان تکراری\n\uF0D8 در صفحه‌ی شماره ${i} الگوریتم ذرات موضوع ویژه${i} را با جزئیات کامل بررسی می‌کند.\n\uF0D8 ذره‌ها در این مرحله‌ی ${i} سرعت و مکان تازه‌ی خود را محاسبه می‌کنند.` })) };
 const sum = q => R.answer(long, q);
-assert.strictEqual(sum('خلاصه کتاب').reader.parts, 14);
-assert.strictEqual(sum('خلاصه کامل کتاب').reader.parts, 14);
+assert.strictEqual(sum('خلاصه کتاب').reader.level, 3);
+assert.strictEqual(sum('خلاصه کامل کتاب').reader.level, 5);
 assert.strictEqual(sum('خلاصه کتاب در ۷ بخش').reader.parts, 7);
 assert.strictEqual(sum('خلاصه جامع کتاب در شش بخش').reader.parts, 6);
 assert.doesNotMatch(sum('خلاصه کتاب').text, /[\uE000-\uF8FF…]/);

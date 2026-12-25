@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نقشه‌ی مغز — Alireza Yazdi LM</title>
+<style>
+:root{--bg:#05060d;--tx:#eef0ff;--card:#12142a;--line:#ffffff24;--acc:#8b5cf6}
+body.minimal{--bg:#fff;--tx:#171a21;--card:#f4f5f7;--line:#d9dde4;--acc:#2563eb}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.8 Vazirmatn,Tahoma,system-ui,sans-serif;max-width:720px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));transition:background .3s}
+header,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}header b{flex:1}
+button,a{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:44px;min-width:44px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--acc);border-width:2px}
+#stage{margin:10px 0;border:1px solid var(--line);border-radius:22px;overflow:hidden;touch-action:none;aspect-ratio:1}
+#map{transform-origin:center;will-change:transform}#map svg{display:block;width:100%}
+#pad{direction:ltr;justify-content:center}
+#info{margin-top:10px;background:var(--card);border-radius:18px;padding:12px 14px;min-height:96px}
+#info code{direction:ltr;display:inline-block;font-size:12px;opacity:.75;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><b>🧠 نقشه‌ی زنده‌ی مغز</b><button id="theme">مینیمال</button><a href="./">بازگشت</a></header>
+<div class="row" id="routes" style="margin-top:8px"></div>
+<div id="stage"><div id="map"></div></div>
+<div class="row" id="pad">
+  <button data-move="-1,0" aria-label="چپ">←</button><button data-move="0,-1" aria-label="بالا">↑</button><button data-move="0,1" aria-label="پایین">↓</button><button data-move="1,0" aria-label="راست">→</button>
+  <button data-zoom="1.25" aria-label="بزرگ‌تر">＋</button><button data-zoom="0.8" aria-label="کوچک‌تر">－</button><button id="reset" aria-label="بازنشانی">⟲</button>
+</div>
+<div id="info" aria-live="polite">روی هر نقطه بزن تا کار و ماژول‌هایش را ببینی، یا یک مسیر را از بالا انتخاب کن.</div>
+<p style="font-size:12px;opacity:.7;margin-top:8px">نمای بالا: چپِ تصویر = نیم‌کره‌ی چپ. «غالباً» یعنی تمایل، نه انحصار؛ بیشتر کارها هر دو نیم‌کره را درگیر می‌کنند. این یک استعاره‌ی مهندسی است، نه شبیه‌سازی مغز.</p>
+<script src="anatomy.js"></script>
+<script src="brain-map.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), map = $('map'), stage = $('stage');
+  const ROUTES = { 'خلاصه': ['vision', 'memory', 'discourse', 'callosum'], 'کدنویسی': ['frontal', 'motor'], 'ریاضی و منطق': ['logic', 'math'], 'گفت‌وگو': ['language', 'callosum', 'prosody'], 'مشاوره': ['amygdala', 'frontal', 'memory'] };
+  let theme = 'cinema', route = [], x = 0, y = 0, k = 1;
+  try { theme = localStorage.getItem('aylm.maptheme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'minimal' : 'cinema'); } catch {}
+  const place = () => { k = Math.min(4, Math.max(.7, k)); const lim = stage.clientWidth * k / 2; x = Math.max(-lim, Math.min(lim, x)); y = Math.max(-lim, Math.min(lim, y)); map.style.transform = `translate(${x}px,${y}px) scale(${k})`; };
+  function show(id) {
+    const o = Anatomy.byId(id), info = $('info');
+    map.querySelectorAll('.organ').forEach(g => g.classList.toggle('on', g.dataset.id === id));
+    info.innerHTML = `<b>${o.title}</b> · ${Anatomy.SIDES[o.side]}<br>${o.role}<br><small>${o.science}</small><br><code>${o.files.join(' · ')}</code>`;
+  }
+  function light(ids) {
+    map.querySelectorAll('.nerve').forEach(p => p.classList.toggle('on-path', ids.includes(p.dataset.to)));
+    map.querySelectorAll('.organ').forEach(g => g.classList.toggle('on', ids.includes(g.dataset.id)));
+  }
+  function draw() {
+    document.body.classList.toggle('minimal', theme === 'minimal');
+    $('theme').textContent = theme === 'minimal' ? '🎬 سینمایی' : '◻︎ مینیمال';
+    map.innerHTML = BrainMap.svg(theme); if (route.length) light(route);
+  }
+  $('theme').onclick = () => { theme = theme === 'minimal' ? 'cinema' : 'minimal'; try { localStorage.setItem('aylm.maptheme', theme); } catch {} draw(); };
+  for (const [name, ids] of Object.entries(ROUTES)) {
+    const b = document.createElement('button'); b.textContent = name; b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => {
+      $('routes').querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', String(q === b)));
+      route = ids; light(ids); $('info').textContent = 'مسیر «' + name + '»: مسیریاب ← ' + ids.map(i => BrainMap.SHORT[i]).join(' ← ') + ' ← پاسخ';
+    };
+    $('routes').appendChild(b);
+  }
+  /* تصویر همراه انگشت و در جهت فلش حرکت می‌کند */
+  const pts = new Map(); let moved = 0, down = null;
+  stage.onpointerdown = e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { moved = 0; down = e.target.closest('.organ')?.dataset.id; } };
+  stage.onpointermove = e => {
+    const old = pts.get(e.pointerId); if (!old) return;
+    const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    const before = pts.size === 2 ? dist() : 0, dx = e.clientX - old[0], dy = e.clientY - old[1];
+    pts.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+    if (pts.size === 2 && before) k *= dist() / before; else { x += dx; y += dy; }
+    place();
+  };
+  stage.onpointerup = e => { pts.delete(e.pointerId); if (!pts.size && moved < 8 && down) show(down); };
+  stage.onpointercancel = e => pts.delete(e.pointerId);
+  stage.onkeydown = e => { const id = e.target.closest('.organ')?.dataset.id; if (id && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(id); } };
+  $('pad').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.move) { const [a, c] = b.dataset.move.split(',').map(Number); x += a * 60; y += c * 60; }
+    else if (b.dataset.zoom) k *= +b.dataset.zoom; else { x = y = 0; k = 1; }
+    place();
+  };
+  draw();
+})();
+</script>
+</body>
+</html>

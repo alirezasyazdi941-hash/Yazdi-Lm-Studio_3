@@ -21,8 +21,8 @@
   }
   function add(files) {
     for (const file of files) {
-      if (items.length >= 4) { alert('حداکثر ۴ پیوست در هر پیام'); break; }
-      const cap = /\.pdf$/i.test(file.name) ? 80 : 20;
+      if (items.length >= 10) { alert('حداکثر ۱۰ پیوست در هر پیام'); break; }
+      const cap = /\.pdf$/i.test(file.name) ? 150 : 40;
       if (file.size > cap * 1e6) { alert(file.name + ': بزرگ‌تر از ' + cap + ' مگابایت است'); continue; }
       items.push({ file, kind: kindOf(file), url: URL.createObjectURL(file) });
     }
@@ -119,7 +119,7 @@
   }
 
   async function ocr(file, progress) {
-    if (globalThis.AYLM_RESEARCH) throw Error('حالت پژوهشی: خواندن متن تصویر (OCR) خاموش است');
+    if (globalThis.OCR?.blocked()) throw Error('OCR خاموش است؛ دکمه‌ی «👁 OCR» را روشن کن');
     await loadTess(); onProgress = progress;
     if (!worker) {
       worker = Tesseract.createWorker(['fas', 'eng'], 1, {
@@ -143,7 +143,7 @@
   }
 
   async function ocrDetailed(file, progress) {
-    if (globalThis.AYLM_RESEARCH) throw Error('حالت پژوهشی: خواندن متن تصویر (OCR) خاموش است');
+    if (globalThis.OCR?.blocked()) throw Error('OCR خاموش است؛ دکمه‌ی «👁 OCR» را روشن کن');
     await loadTess(); onProgress = progress;
     if (!worker) {
       worker = Tesseract.createWorker(['fas', 'eng'], 1, {

@@ -77,6 +77,9 @@
           else b.textContent = 'فایل را دوباره پیوست کن';
         });
         const n = m.reader.parts, fa = x => x.toLocaleString('fa');
+        const lv = m.reader.level;
+        if (lv > 1) add('➖ کوتاه‌تر', () => onRetry(`خلاصه سطح ${lv - 1}`));
+        if (lv < 5 && lv) add('➕ مفصل‌تر', () => onRetry(`خلاصه سطح ${lv + 1}`));
         if (n) {
           if (n > 3) add(`➖ ${fa(n - 1)} بخش`, () => onRetry(`خلاصه کتاب در ${n - 1} بخش`));
           if (n < 40) add(`➕ ${fa(n + 1)} بخش`, () => onRetry(`خلاصه کتاب در ${n + 1} بخش`));

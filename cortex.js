@@ -5,15 +5,15 @@
   const A = typeof module !== 'undefined' && module.exports ? require('./anatomy.js') : root.Anatomy;
   // [اندام، آیا خطایش را می‌شود رد کرد؟]  دستورهای صریح (وب، ترجمه) خطا را نشان می‌دهند
   const ROUTES = {
-    documents: ['tongue'], greeting: ['art'], recall: ['heart', true], reader: ['eyes'], fusion: ['heart', true],
-    experts: ['callosum', true], planner: ['plan', true], assistants: ['legs'], why: ['logic', true],
+    documents: ['language'], greeting: ['prosody'], study: ['memory'], advisor: ['frontal'], recall: ['memory', true], reader: ['vision'], fusion: ['memory', true],
+    experts: ['thalamus', true], planner: ['frontal', true], assistants: ['motor'], why: ['logic', true],
     basics: ['knowledge', true], web: ['heart'], reasoning: ['logic']
   };
   const MAP = /^\s*(آناتومی|نقشه(?:‌| )?ی? ?(مغز|بدن))\s*[؟?]?\s*$/;
 
   function wire(steps, log = (...a) => console.warn(...a)) {
     const wired = steps.map(step => {
-      const [id, optional] = ROUTES[step.name] || ['callosum'];
+      const [id, optional] = ROUTES[step.name] || ['thalamus'];
       const organ = A.byId(id);
       return async ctx => {
         let out;
@@ -25,11 +25,11 @@
           return null;
         }
         if (!out?.reply) return out;
-        const path = `مسیر مغز: ${organ.title} (${organ.side})` + (ctx.skipped?.length ? ` — ردشده به‌خاطر خطا: ${ctx.skipped.join('، ')}` : '');
+        const path = `مسیر مغز: ${organ.title} (${A.SIDES[organ.side]})` + (ctx.skipped?.length ? ` — ردشده به‌خاطر خطا: ${ctx.skipped.join('، ')}` : '');
         return { ...out, reply: { ...out.reply, steps: [...(out.reply.steps || []), path] } };
       };
     });
-    const anatomy = async ({ raw }) => MAP.test(raw) ? { reply: { text: A.describe(), src: 'آناتومی', steps: [] }, finish: 'web' } : null;
+    const anatomy = async ({ raw }) => MAP.test(raw) ? { reply: { text: A.describe() + '\n\nنقشه‌ی زنده: دکمه‌ی 🧠 بالای صفحه', src: 'آناتومی', steps: [] }, finish: 'web' } : null;
     return [anatomy, ...wired];
   }
   const api = { wire, ROUTES };

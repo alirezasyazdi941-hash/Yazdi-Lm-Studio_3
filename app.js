@@ -11,7 +11,7 @@
     set(k, v) { try { localStorage.setItem('aylm.' + k, JSON.stringify(v)); } catch {} }
   };
   const showStatus = st => {
-    $('mode').textContent = st.modeText + ' · نسخه ۲۶';
+    $('mode').textContent = st.modeText + ' · نسخه ۲۷';
     $('mstat').textContent = st.modelLabel;
   };
 
@@ -114,6 +114,8 @@
     onBusy: v => { if (!v) { meter(); if (queue.length) setTimeout(() => chat.send(queue.shift())); } }
   });
   const settings = ChatSettings.init({ $, ls, memory: memoryManager, models, bot, learner, updateMode });
+
+  OCR.mount($('ocr'), () => BOOK.rereadEmpty(book.say()));
 
   /* ---- کادر پیام ---- */
   const grow = () => { const t = $('inp'); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };

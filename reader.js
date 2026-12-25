@@ -151,6 +151,8 @@
   function intent(q) {
     let s = norm(q).replace(/[؟?!.]/g, '').replace(/^لطفا /, '').trim();
     let m, parts;
+    const lv = /^(?:خلاصه|چکیده)(?: ی)? سطح ([1-5])(?: کن| بده)?$/.exec(s);
+    if (lv) return { kind: 'summary', level: +lv[1] };
     if (/خلاصه|چکیده|جمع ?بندی/.test(s)) {
       const NUM = { 'سه': 3, 'چهار': 4, 'پنج': 5, 'شش': 6, 'هفت': 7, 'هشت': 8, 'نه': 9, 'ده': 10 };
       s = s.replace(/ ?(?:در|با)? ?(\d{1,2}|سه|چهار|پنج|شش|هفت|هشت|نه|ده) (?:بخش|قسمت|بند)(?: ?ی)?/, (_, x) => { parts = +x || NUM[x]; return ''; })
@@ -212,7 +214,7 @@
         const r = safe(f, q);
         if (r?.text) { out.push(`▪️ ${t}${paged ? ` (ص ${fa(p.n)})` : ''}\nحل‌کننده: ${name}\n${r.text}`); break; }
       }
-      if (out.length >= 20) return { out, tried };
+      if (out.length >= 100) return { out, tried };
     }
     return { out, tried };
   }
@@ -275,7 +277,15 @@
       if (!doc.heads.length) return reply('سرفصل مشخصی در متن تشخیص ندادم. بنویس: خلاصه کتاب' + partial);
       return reply(`سرفصل‌های «${src.name}»:\n\n` + doc.heads.slice(0, 60).map(h => '• ' + h.text + (paged ? ` — ص ${fa(h.page)}` : '')).join('\n') + partial);
     }
-    if (it.kind === 'summary') return done('خلاصه‌ی', summary(doc, paged, it.parts));
+    if (it.kind === 'summary') {
+      if (it.parts) return done('خلاصه‌ی', summary(doc, paged, it.parts));
+      const C = lib('Condense', './condense.js'), level = it.level || C.levelOf(q), r = C.summarize(doc.sents, level, { paged });
+      const empty = paged ? pages.filter(p => p.text.trim().length < 20).map(p => p.n) : [];
+      const out = done(`خلاصه‌ی ${r.label} (سطح ${fa(level)} از ۵)`, r);
+      out.reader = { book: src.book, level };
+      if (paged) out.text += `\nپوشش: ${fa(new Set(r.used.map(s => s.page)).size)} صفحه از ${fa(pages.length - empty.length)} صفحه‌ی متن‌دار` + (empty.length ? `\n⚠️ ${fa(empty.length)} صفحه متن ندارد (احتمالاً تصویر است)؛ دکمه‌ی OCR را روشن کن.` : '');
+      return out;
+    }
     if (it.kind === 'glossary') {
       const words = keywords(doc.sents, 60).map(w => [w, entry(w)]).filter(x => x[1].length).slice(0, 20);
       return reply(words.length ? `واژه‌نامه‌ی «${src.name}» (واژه‌های پرتکراری که در واژه‌نامه‌های داخلی هستند):\n\n` + words.map(([w, e]) => `• ${w} — ${e.join(' | ')}`).join('\n') + partial : 'واژه‌های پرتکرار این متن در واژه‌نامه‌ی داخلی نیست.' + partial);
@@ -311,6 +321,7 @@
     return reply;
   }
   root.Reader = {
+    current,
     /** متن کامل برای خواندن: همه‌ی صفحه‌های خوانده‌شده با شماره */
     async fullText(id) {
       await BOOK.ready;

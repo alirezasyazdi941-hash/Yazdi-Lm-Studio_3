@@ -31,6 +31,8 @@
       view.bubble(u);
       const q = followed ? resolved : text;
       try {
+        const danger = root.Safety?.check(u.text);
+        if (danger) { publish(danger, u.text); return; }
         const natural = typeof Natural !== 'undefined' && Natural.reply(u.text);
         if (natural) { publish(natural, u.text); root.dispatchEvent?.(new CustomEvent('aylm-reply', { detail: natural.text })); return; }
         const src = await sources();

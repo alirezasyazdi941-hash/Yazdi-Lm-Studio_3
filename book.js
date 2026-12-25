@@ -113,7 +113,7 @@
   async function readPage(b, n) {
     const raw = (await (await (await open(b)).getPage(n)).getTextContent()).items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('').trim();
     const cleaned = fixPdfText(raw);
-    if (cleaned.length > 80 || root.AYLM_RESEARCH) return cleaned;   // حالت پژوهشی: بدون OCR
+    if (cleaned.length > 80 || (root.OCR ? root.OCR.blocked() : root.AYLM_RESEARCH)) return cleaned;   // کلید OCR خاموش
     // افزایش رزولوشن رندر اسکن به 2000px تا OCR حروف و نقاط فارسی را دقیق‌تر تشخیص دهد
     const c = await render(b, n, 2000), blob = await new Promise(ok => c.toBlob(ok, 'image/png'));
     c.width = c.height = 1;
@@ -266,5 +266,7 @@
     finished: () => job,
     pageText: (id, n) => byId(id)?.pages.find(p => p.n === n)?.text,
     busy: () => running,
-    passages: () => books.flatMap(b => b.pages.map(p => ({ name: b.name + ' صفحه ' + p.n, page: p.n, text: p.text }))), add, answer, command, image, remove, status, ready, has: () => books.length > 0 };
+    passages: () => books.flatMap(b => b.pages.map(p => ({ name: b.name + ' صفحه ' + p.n, page: p.n, text: p.text }))), add, answer, command, image, remove,
+    /** پس از روشن‌شدن OCR: صفحه‌های بی‌متن دوباره خوانده می‌شوند */
+    async rereadEmpty(say) { await ready; for (const b of books) b.pages = b.pages.filter(p => p.text.trim().length >= 20); if (!running) job = read(say); }, status, ready, has: () => books.length > 0 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,44 +1,89 @@
 # Alireza Yazdi LM
 
-دستیار فارسیِ درون‌مرورگری، بدون مدل بیرونی · A Persian in-browser assistant with no external models.
-نویسنده · Author: Alireza Pourhossein Yazdi · راهنمای مشارکت · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+**دستیار فارسی‌ای که نشان می‌دهد چرا جواب داد.** · *A Persian assistant that shows why it answered.*
 
-## معماری: دو نیم‌کره و بدن · Architecture: two hemispheres and a body
-استعاره‌ای برای سازمان‌دهی کد است، نه ادعای شبیه‌سازی مغز. · An organising metaphor, not a brain simulation.
+نویسنده · Author: Alireza Pourhossein Yazdi · [راهنمای مشارکت · Contributing](CONTRIBUTING.md)
 
-```mermaid
-flowchart LR
-  U[پیام] --> C[جسم پینه‌ای: cortex.js]
-  C --> L[نیم‌کره‌ی چپ: چشم‌ها، استدلال، برنامه‌ریز، پاها]
-  C --> R[نیم‌کره‌ی راست: زبان، لحن و هنر]
-  H[قلب: وب و حافظه] <--> C
-  L --> O[خروجی]
-  R --> O
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="map-cinema.svg">
+  <img alt="نقشه‌ی مغز: نیم‌کره‌ی چپ در سمت چپ، راست در سمت راست، قلب در پایین" src="map-minimal.svg">
+</picture>
 
-| اندام · Organ | نیم‌کره · Side | کار · Role |
+تم روشنِ گیت‌هاب نقشه‌ی مینیمال و تم تیره نقشه‌ی سینمایی را نشان می‌دهد. نسخه‌ی تعاملی: دکمه‌ی 🧠 در برنامه (`anatomy.html`).
+
+## دفاعیه · Why this design
+- **دانشگاه باید بتواند جواب را بازرسی کند.** جواب فایل‌محور منبع و صفحه دارد و مسیر پاسخ دیده می‌شود.
+- **متن تو پیش خودت می‌ماند.** خواندن و خلاصه روی همین دستگاه است. «وب:» فقط با درخواست تو به اینترنت می‌رود.
+- **«نمی‌دانم» یک قابلیت است.** نبود منبع با حدس پر نمی‌شود.
+- **هر ماژول جای مشخص دارد** و آزمون خودکار بی‌جاماندن اسکریپت را رد می‌کند.
+
+*In short: inspectable answers, local reading, honest abstention, and a tested module map.*
+
+## علم و استعاره · Science versus metaphor
+تصور «آدمِ چپ‌مغز یا راست‌مغز» پشتوانه ندارد (Nielsen et al., 2013, *PLOS ONE*). برخی کارکردها **تمایل** نیم‌کره‌ای دارند: نحو و واژه در بیشتر افراد چپ‌غالب‌اند، آهنگ گفتار و بافت اجتماعی سهم راست پررنگی دارند، و ریاضی و حافظه دوطرفه‌اند. «پا = کدنویسی» و «قلب = وب» صریحاً استعاره‌اند. این پروژه مغز را شبیه‌سازی نمی‌کند.
+
+## اندام‌ها · Organs
+| اندام | تمایل | کار | ماژول‌ها |
+|---|---|---|---|
+| قشر پیش‌پیشانی | دوطرفه | برنامه‌ریزی و تصمیم | `router` `planner` `task-planner` `agent-executor` `advisor` |
+| نواحی زبانی (بروکا و ورنیکه) | غالباً چپ | دستور زبان، واژه و ترجمه | `norm` `fa-lex` `fa-token` `tokenizer` `grammar` `translator` `doc-translate` `expert-lang` `scales` |
+| گیجگاهی–پیشانی راست | غالباً راست | لحن، کنایه، داستان و رابطه | `tone` `natural` `skills` `modes` `chat-intents` |
+| شبکه‌ی پیشانی–آهیانه | غالباً چپ | منطق و اثبات | `reason` `fa-logic` `fa-parse` `logic-lex` `logic-form` `logic-parse` `logic-solve` `logic-engine` `logic-cond` `neurosym` `evidence` `exam` `exam-solvers` `lab` `quality` |
+| شیار درون‌آهیانه‌ای | دوطرفه | عدد و ریاضی | `mathx` `wordmath` |
+| قشر حرکتی و مخچه (پاها) | دوطرفه | کدنویسی: تبدیل قصد به اجرا | `coder` `coder-lib` `coder-site` `coder-projects` `coder-fix` `canvas` |
+| شبکه‌ی فهم گفتمان | دوطرفه | خلاصه و زنجیره‌ی علت | `condense` |
+| قشر بینایی و ناحیه‌ی خواندن | غالباً چپ | فایل، کتاب، OCR | `attach` `book` `reader` `file-intent` `focus` `ocr-switch` `sources` `sources-ui` `chat-files` `chat-book` `semantic` `bm25` |
+| هیپوکامپ | دوطرفه | حافظه و مرور فعال | `memory` `memory-manager` `memory-samples` `idb-store` `session-memory` `conversation` `conversation-manager` `storage` `memory-size` `fusion` `learn` `editor` `study` |
+| بادامه | دوطرفه | بازتاب ایمنی | `safety` |
+| تالاموس | دوطرفه | رساندن پیام به اندام درست | `brain-intent` `brain` `expert-core` `brain-setup` `agents` `hybrid` `engine` `assistant` `model-manager` `chat-controller` `chat-steps` |
+| جسم پینه‌ای | دوطرفه | اتصال دو نیم‌کره | `anatomy` `cortex` |
+| قلب و شریان‌ها | خارج از قشر | وب و دانسته‌ها | `web` `knowledge` `atlas-data` `chunks` `research` |
+| پوست | خارج از قشر | ظاهر و راه‌اندازی | `app` `chat-view` `chat-chips` `chat-settings` `pwa` `brain-map` |
+
+## خلاصه‌سازی · Summaries
+| سطح | بنویس | حجم تقریبی |
 |---|---|---|
-| چشم‌ها · Eyes | چپ · left | فایل، کتاب، تصویر، خلاصه · reading and summaries |
-| استدلال · Reasoning | چپ · left | ریاضی، منطق، اثبات · math, logic, proof |
-| برنامه‌ریز · Planner | چپ · left | چندنیتی · multi-intent tasks |
-| پاها · Legs | چپ · left | کدنویسی · coding |
-| زبان · Tongue | راست · right | دستور زبان، ترجمه · grammar, translation |
-| لحن و هنر · Art | راست · right | لحن، داستان · tone, story |
-| قلب · Heart | هر دو · both | وب و حافظه · web and memory |
-| دانسته‌ها · Knowledge | هر دو · both | داده‌ی همراه · bundled data |
-| جسم پینه‌ای · Callosum | هر دو · both | مسیریابی و خروجی · routing and output |
-| پوسته · Skin | — | ظاهر · UI shell |
+| ۱ چکیده | خلاصه سطح 1 | ۴ جمله |
+| ۲ کوتاه | خلاصه کوتاه | ۱۰٪ |
+| ۳ متوسط (پیش‌فرض) | خلاصه کن | ۲۵٪ و هر صفحه‌ی متن‌دار |
+| ۴ مفصل | خلاصه مفصل | ۵۰٪ |
+| ۵ کامل | خلاصه کامل | همه‌ی جمله‌های خوانا، بدون تکرار |
 
-فهرست دقیق ماژول‌های هر اندام در `anatomy.js` است و `test-cortex.js` بررسی می‌کند که هر اسکریپت دقیقاً در یک اندام باشد. در برنامه بنویسید: **نقشه مغز**.
-The module list lives in `anatomy.js`; `test-cortex.js` enforces one organ per script. Type **نقشه مغز** in the app.
+دکمه‌های «➖ کوتاه‌تر» و «➕ مفصل‌تر» سطح را عوض می‌کنند. جمله‌ی «بنابراین/زیرا» جمله‌ی پیش از خود را هم می‌آورد و علت‌های صریح جدا فهرست می‌شوند. «خلاصه کتاب در ۷ بخش» هم کار می‌کند.
+**مرز کار:** بازنویسی قاعده‌ای است (حذف حشو و پرانتز، ادغام)، نه بازنویسی آزادِ یک مدل بزرگ. علت‌های ضمنی کشف نمی‌شوند.
 
-### محدودیت‌های فعلی · Known limitations
-- فایل‌ها برای سازگاری با گردش‌کار unzip در ریشه مانده‌اند؛ اندام‌ها پوشه نیستند. · Files stay flat for the unzip workflow.
-- متن آخرین فایل تا ۱٬۵۰۰٬۰۰۰ نویسه در حافظه‌ی مرورگر نگه داشته می‌شود (اگر جا باشد) و با «چت جدید» پاک می‌شود. · Last file text is kept in localStorage if it fits.
-- خلاصه استخراجی است (انتخاب جمله‌ها)، نه بازنویسی. · Summaries are extractive.
-- در حالت پژوهشی OCR خاموش است؛ ویدیو و صدا تحلیل نمی‌شوند. · No OCR in research mode; no audio/video analysis.
+## دستورهای تازه · New commands
+`سؤال بساز` (مرور فعال از آخرین فایل) · `مشاوره: … یا …` (چارچوب تصمیم) · `نقشه مغز`
+
+**ایمنی:** واژه‌های آشکار خطر، پیش از هر موتور، شماره‌ی اورژانس نشان می‌دهند. تشخیص واژه‌ای است و کامل نیست؛ این برنامه درمانگر نیست.
+
+## OCR
+دکمه‌ی «👁 OCR» پیش‌فرض خاموش است. روشن که شود، Tesseract (یک مدل متن‌خوان بیرونی و متن‌باز) از CDN دانلود می‌شود و صفحه‌های بی‌متنِ کتاب‌ها دوباره خوانده می‌شوند. تصویر از دستگاه خارج نمی‌شود. خطای OCR ممکن است؛ صفحه را تطبیق دهید.
+
+## سقف‌ها · Limits
+برآورد مهندسی برای گوشی است و زیر بار سنگین آزمایش نشده.
+
+| مورد | قبل | اکنون |
+|---|---|---|
+| حافظه‌ی کاری (پیام) | ۱۰۰ | ۳۰۰ |
+| پیوست در هر پیام | ۴ | ۱۰ |
+| اندازه‌ی PDF / فایل دیگر (مگابایت) | ۸۰ / ۲۰ | ۱۵۰ / ۴۰ |
+| مسئله‌ی حل‌شده در هر درخواست | ۲۰ | ۱۰۰ |
+
+## اجرا و آزمون · Run and test
+GitHub Pages، بدون build. آزمون‌ها: `for f in test*.js; do node "$f"; done` · تصویر نقشه: `node gen-map.js`
 
 ## تاریخچه‌ی نسخه‌ها · Version history
+
+### نسخه ۲۷ · v27
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| خلاصه‌ی پنج‌سطحی از سراسر متن با زنجیره‌ی علت (condense.js) · Five-level causal summaries | خلاصه باید کل سند و «چرا» را برساند · Cover the whole document and the why |
+| نقشه‌ی زنده با دو تم؛ حذف نمودار Mermaid · Live two-theme map replaces Mermaid | نمودار ناخوانا و جهت دکمه‌ها گیج‌کننده بود · Unreadable, confusing controls |
+| بازچینش علمی اندام‌ها؛ زبان به چپ رفت · Lateralisation corrected, syntax moved left | دقت علمی · Accuracy |
+| کلید OCR · OCR switch | صفحه‌های تصویری بی‌صدا جا می‌ماندند · Image pages were silently missed |
+| بازتاب ایمنی، مشاور، مرور فعال · Safety reflex, advisor, active recall | مشاوره و مطالعه · Counsel and study |
+| سقف‌های تازه · Raised limits | کار طولانی‌تر · Longer sessions |
 
 ### نسخه ۲۶ · v26
 | تغییر · Change | دلیل · Reason |
@@ -110,9 +155,7 @@ The service-worker cache was v21.0; no change list was recorded.
 | v1–v4, v12–v15, v17, v19 | ثبت نشده · Not recorded |
 
 ## حجم فایل‌ها · File sizes
-اندازه‌گیری در نسخه‌ی ۲۶ (بدون README.md) · Measured at v26.
-
-**154 فایل · files — 6.05 MB**
+نسخه‌ی ۲۷، بدون README.md: **165 فایل — 6.09 MB**
 
 <details><summary>فهرست کامل · Full list</summary>
 
@@ -128,7 +171,7 @@ The service-worker cache was v21.0; no change list was recorded.
 | `alireza-yazdi-mini.json` | 49.0 KB |
 | `icon-maskable-512.png` | 42.1 KB |
 | `fa-lex.js` | 30.6 KB |
-| `reader.js` | 28.7 KB |
+| `reader.js` | 29.5 KB |
 | `reason.js` | 23.0 KB |
 | `fa-logic.js` | 22.0 KB |
 | `coder-projects.js` | 20.8 KB |
@@ -137,15 +180,15 @@ The service-worker cache was v21.0; no change list was recorded.
 | `coder-site.js` | 17.6 KB |
 | `hybrid.js` | 16.9 KB |
 | `nader-lex.json` | 16.6 KB |
+| `book.js` | 16.2 KB |
 | `icon-192.png` | 16.0 KB |
-| `book.js` | 15.9 KB |
 | `fa-parse.js` | 15.6 KB |
 | `doc-translate.js` | 14.1 KB |
 | `apple-touch-icon.png` | 13.6 KB |
 | `test-v18.js` | 13.2 KB |
 | `assistant.js` | 12.7 KB |
-| `index.html` | 12.0 KB |
-| `chat-steps.js` | 11.9 KB |
+| `index.html` | 12.4 KB |
+| `chat-steps.js` | 12.2 KB |
 | `semantic.js` | 11.3 KB |
 | `skills.js` | 10.8 KB |
 | `web.js` | 10.8 KB |
@@ -164,17 +207,21 @@ The service-worker cache was v21.0; no change list was recorded.
 | `exam.js` | 8.6 KB |
 | `expert-lang.js` | 8.6 KB |
 | `style.css` | 8.5 KB |
+| `map-cinema.svg` | 8.5 KB |
 | `scales.js` | 8.4 KB |
 | `lex-fa-en.json` | 8.4 KB |
+| `map-minimal.svg` | 8.4 KB |
 | `chat-files.js` | 8.1 KB |
 | `grammar.js` | 7.9 KB |
 | `agents.js` | 7.9 KB |
 | `coder.js` | 7.7 KB |
 | `RESEARCH.md` | 7.6 KB |
 | `app.js` | 7.6 KB |
+| `chat-view.js` | 7.1 KB |
 | `storage.js` | 6.9 KB |
-| `chat-view.js` | 6.9 KB |
+| `condense.js` | 6.6 KB |
 | `planner.js` | 6.5 KB |
+| `anatomy.html` | 6.4 KB |
 | `turing.html` | 6.2 KB |
 | `learn.js` | 6.1 KB |
 | `chat-chips.js` | 6.0 KB |
@@ -190,18 +237,20 @@ The service-worker cache was v21.0; no change list was recorded.
 | `sources.js` | 4.9 KB |
 | `lang-en.json` | 4.6 KB |
 | `lex-fa-ant.json` | 4.5 KB |
+| `anatomy.js` | 4.4 KB |
 | `test-logic.js` | 4.4 KB |
 | `test-coder.js` | 4.3 KB |
 | `logic-solve.js` | 4.3 KB |
+| `chat-controller.js` | 4.3 KB |
 | `conversation-manager.js` | 4.3 KB |
-| `chat-controller.js` | 4.2 KB |
 | `test-reason.js` | 4.2 KB |
 | `chat-intents.js` | 4.0 KB |
 | `tokenizer.js` | 4.0 KB |
 | `norm.js` | 3.8 KB |
 | `test-brain.js` | 3.8 KB |
 | `CONTRIBUTING.md` | 3.7 KB |
-| `sw.js` | 3.6 KB |
+| `brain-map.js` | 3.7 KB |
+| `sw.js` | 3.7 KB |
 | `exam-sample-1.txt` | 3.4 KB |
 | `test.js` | 3.4 KB |
 | `lab.js` | 3.2 KB |
@@ -212,7 +261,6 @@ The service-worker cache was v21.0; no change list was recorded.
 | `lang-fa.json` | 3.0 KB |
 | `math-notes.json` | 2.9 KB |
 | `wordmath.js` | 2.9 KB |
-| `anatomy.js` | 2.7 KB |
 | `test-token.js` | 2.5 KB |
 | `brain-intent.js` | 2.5 KB |
 | `test-web.js` | 2.4 KB |
@@ -221,9 +269,9 @@ The service-worker cache was v21.0; no change list was recorded.
 | `test-doc-translate.js` | 2.4 KB |
 | `test-parser.js` | 2.3 KB |
 | `bm25.js` | 2.3 KB |
+| `cortex.js` | 2.3 KB |
 | `test-cortex.js` | 2.2 KB |
 | `bench.js` | 2.2 KB |
-| `cortex.js` | 2.1 KB |
 | `test-fusion.js` | 2.1 KB |
 | `eval-retrieval.js` | 2.1 KB |
 | `task-planner.js` | 2.1 KB |
@@ -232,23 +280,28 @@ The service-worker cache was v21.0; no change list was recorded.
 | `expert-core.js` | 2.1 KB |
 | `test-sources.js` | 2.0 KB |
 | `test-grammar.js` | 2.0 KB |
+| `test-condense.js` | 1.9 KB |
 | `eval-decoding.js` | 1.9 KB |
+| `study.js` | 1.9 KB |
 | `test-chat.js` | 1.9 KB |
+| `file-intent.js` | 1.8 KB |
 | `logic-form.js` | 1.8 KB |
 | `memory-size.js` | 1.8 KB |
-| `file-intent.js` | 1.7 KB |
 | `test-hybrid.js` | 1.6 KB |
 | `exam-sample-2.txt` | 1.6 KB |
 | `test-book.js` | 1.6 KB |
 | `chat-book.js` | 1.6 KB |
 | `editor.js` | 1.6 KB |
+| `safety.js` | 1.5 KB |
 | `test-learn.js` | 1.5 KB |
 | `modes.js` | 1.4 KB |
 | `brain-setup.js` | 1.4 KB |
 | `test-agents.js` | 1.4 KB |
+| `advisor.js` | 1.3 KB |
 | `bench-dev.txt` | 1.3 KB |
 | `test-exam.js` | 1.3 KB |
 | `quality.js` | 1.3 KB |
+| `ocr-switch.js` | 1.2 KB |
 | `memory-samples.js` | 1.2 KB |
 | `eval-semantic.js` | 1.2 KB |
 | `test-router.js` | 1.1 KB |
@@ -271,6 +324,7 @@ The service-worker cache was v21.0; no change list was recorded.
 | `eval-results.txt` | 0.4 KB |
 | `pwa.js` | 0.3 KB |
 | `eval-decoding-results.txt` | 0.3 KB |
+| `gen-map.js` | 0.2 KB |
 | `metadata.json` | 0.2 KB |
 
 </details>
@@ -305,10 +359,10 @@ Tests (Node.js): `node test.js` for the core suite, all suites: `for f in test*.
 Parser: `fa-lex.js` (normalize, verbs), `fa-parse.js` (roles), `fa-logic.js` (first-order logic and proof). Chat: `تجزیه: …`, `منطق: …`. Rule-based. Test: `node test-parser.js`
 
 ## Attachments
-`attach.js`: images, camera, files and video/audio. OCR and external vision models are disabled in research mode (since v23 docs / v22 code). Video/audio are played, not analysed.
+`attach.js`: images, camera, files and video/audio. External vision models are disabled in research mode; OCR has its own switch (v27). Video/audio are played, not analysed.
 
 ## Book reading (scanned PDF)
-`book.js`: attach a PDF in chat. Text pages are kept in IndexedDB; scanned pages are not read in research mode (OCR off); answers quote the page and show its image. Reading is resumable. OCR garbles formulas, so check the page image. Do not commit copyrighted books to the repo. Test: `node test-book.js`
+`book.js`: attach a PDF in chat. Text pages are kept in IndexedDB; scanned pages are read only when the OCR switch is on; answers quote the page and show its image. Reading is resumable. OCR garbles formulas, so check the page image. Do not commit copyrighted books to the repo. Test: `node test-book.js`
 
 ## Exam questions
 `exam.js`: paste 4-option questions (optional line `پاسخ: n`) for answers with evidence, abstention and a konkur score. Test: `node test-exam.js`

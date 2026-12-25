@@ -191,7 +191,16 @@
       return c ? { reply: await docs.command(c), finish: 'web' } : null;
     }
 
-    return [documents, greeting, recall, reader, fusion, experts, planner, assistants, why, basics, web, reasoning];
+    async function study({ raw }) {
+      const reply = await window.Study?.handle(raw, window.Reader);
+      return reply ? { reply, finish: 'web' } : null;
+    }
+    function advisor({ raw }) {
+      const reply = window.Advisor?.solve(raw);
+      return reply ? { reply, finish: 'web' } : null;
+    }
+
+    return [documents, greeting, recall, study, advisor, reader, fusion, experts, planner, assistants, why, basics, web, reasoning];
   }
 
   root.ChatSteps = { create };

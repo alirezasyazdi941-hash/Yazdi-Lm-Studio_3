@@ -1,5 +1,15 @@
 # راهنمای مشارکت · Contributing
 
+**از چیزی دفاع کن که بتوانی نشانش بدهی.** · *Defend only what you can demonstrate.*
+
+هر مشارکت سه سنگر دارد: **حقیقت** (ادعا بدون آزمون وارد نمی‌شود)، **کاربر** (داده‌اش پیش خودش می‌ماند و در خطر، اول ایمنی)، و **وضوح** (هر ماژول یک اندام و یک کار).
+Three lines of defence: truth (no untested claims), the user (local data, safety first), and clarity (one organ, one job).
+
+**جای‌دادن علمی:** تمایل نیم‌کره‌ای را فقط وقتی بنویس که پشتوانه دارد؛ استعاره را استعاره بنام. بعد از تغییر `anatomy.js`، `node gen-map.js` را اجرا کن.
+Claim lateralisation only with support, label metaphors, and rerun `node gen-map.js` after editing `anatomy.js`.
+
+**استثنای مدل بیرونی:** تنها Tesseract پشت کلید OCR و خاموش به‌صورت پیش‌فرض. The one external-model exception is opt-in OCR.
+
 ## فارسی
 ### ربات چت با HTML و JavaScript
 هسته‌ی ربات سه کار است: پیام را بگیر، به ترتیب از «گام‌ها» بپرس، اولین جواب را نشان بده. این نمونه را در یک فایل `bot.html` ذخیره کنید و در مرورگر باز کنید:
