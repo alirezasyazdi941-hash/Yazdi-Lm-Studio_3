@@ -49,6 +49,9 @@ Claim lateralisation only with support, label metaphors, and rerun `node gen-map
 4. فایل را به `index.html` (با `?v=` تازه) و `FILES` در `sw.js` بیفزایید.
 5. آزمون `test-*.js` بنویسید. برای هر اشکال، اول آزمونی که آن را نشان می‌دهد.
 
+### گزارش خطای خواندن
+تصویر صفحه (بدون اطلاعات شخصی)، متن خوانده‌شده و متن درست را بفرستید. پیش از تغییر `monitor.js` همان نمونه را به `test-monitor.js` بیفزایید و یک نمونه‌ی سالم هم بگذارید که نباید تغییر کند.
+
 ### مفاد مشارکت
 - هیچ مدل یا سرویس هوش مصنوعی بیرونی اضافه نشود.
 - اگر جواب در منبع نیست، ربات صریح بگوید و حدس نزند.
@@ -67,6 +70,9 @@ The core loop: take a message, ask a list of steps in order, show the first answ
 3. For a chat step: return a named function from `chat-steps.js` that yields `{ reply, finish }` or `null`, and register the name in `ROUTES` in `cortex.js`. Mark only secondary steps as skippable.
 4. Add the file to `index.html` (new `?v=`) and to `FILES` in `sw.js`.
 5. Add a `test-*.js`; for a bug, write the failing case first.
+
+### Reporting a reading error
+Send the page image (no personal data), the extracted text and the correct text. Before editing `monitor.js`, add the case to `test-monitor.js`, plus a clean sample that must stay unchanged.
 
 ### Terms of contribution
 - No external AI models or AI services.

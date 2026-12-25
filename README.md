@@ -25,6 +25,7 @@
 ## اندام‌ها · Organs
 | اندام | تمایل | کار | ماژول‌ها |
 |---|---|---|---|
+| قشر کمربندی قدامی | دوطرفه | پایش خطا و اعلام تردید | `monitor` |
 | قشر پیش‌پیشانی | دوطرفه | برنامه‌ریزی و تصمیم | `router` `planner` `task-planner` `agent-executor` `advisor` |
 | نواحی زبانی (بروکا و ورنیکه) | غالباً چپ | دستور زبان، واژه و ترجمه | `norm` `fa-lex` `fa-token` `tokenizer` `grammar` `translator` `doc-translate` `expert-lang` `scales` |
 | گیجگاهی–پیشانی راست | غالباً راست | لحن، کنایه، داستان و رابطه | `tone` `natural` `skills` `modes` `chat-intents` |
@@ -60,6 +61,12 @@
 ## OCR
 دکمه‌ی «👁 OCR» پیش‌فرض خاموش است. روشن که شود، Tesseract (یک مدل متن‌خوان بیرونی و متن‌باز) از CDN دانلود می‌شود و صفحه‌های بی‌متنِ کتاب‌ها دوباره خوانده می‌شوند. تصویر از دستگاه خارج نمی‌شود. خطای OCR ممکن است؛ صفحه را تطبیق دهید.
 
+## پایش خطا · Error monitoring
+`monitor.js` سه کار می‌کند: تکه‌ی لاتین کوتاه و کم‌اطمینان را از متن فارسیِ OCR برمی‌دارد و تعداد را می‌گوید؛ جمله‌ی نامفهوم و صفحه‌ی فهرست را وارد خلاصه نمی‌کند.
+*Drops low-confidence Latin noise from Persian OCR (and reports it), and keeps garbled sentences and contents pages out of summaries.*
+
+**مرزها · Limits:** حروف فارسیِ غلط‌خوانده (مثل «موی» به‌جای «مؤثری») اصلاح نمی‌شود؛ متغیر کوتاه کم‌اطمینان ممکن است حذف شود؛ صفحه‌ی پر از جدولِ عددی ممکن است فهرست شمرده شود. دقت روی مجموعه‌ی برچسب‌خورده هنوز سنجیده نشده است.
+
 ## سقف‌ها · Limits
 برآورد مهندسی برای گوشی است و زیر بار سنگین آزمایش نشده.
 
@@ -74,6 +81,12 @@
 GitHub Pages، بدون build. آزمون‌ها: `for f in test*.js; do node "$f"; done` · تصویر نقشه: `node gen-map.js`
 
 ## تاریخچه‌ی نسخه‌ها · Version history
+
+### نسخه ۲۸ · v28
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| دستیار پایش خطا (monitor.js) · Error monitor | نویز لاتین و سطرهای فهرست در خلاصه می‌آمد · OCR noise and contents lines leaked into summaries |
+| شکستن سطر در نمای متن · Wrapping text view | متن از لبه‌ی صفحه بریده می‌شد · Text was clipped |
 
 ### نسخه ۲۷ · v27
 | تغییر · Change | دلیل · Reason |

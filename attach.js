@@ -118,6 +118,14 @@
     return { text: t.replace(/[\u200e\u200f]/g, '').replace(/\n{3,}/g, '\n\n').trim(), changes: [], warnings: [], qualityScore: null };
   }
 
+  /* پایش خطا پیش از تحویل متن */
+  function monitored(data) {
+    const fixed = postFix(data?.text || '');
+    const m = window.Monitor?.clean(fixed.text, data?.words);
+    if (!m?.removed) return fixed;
+    return { ...fixed, text: m.text, warnings: [...(fixed.warnings || []), `${m.removed.toLocaleString('fa')} تکه‌ی لاتین کم‌اطمینان حذف شد؛ با تصویر تطبیق بده.`] };
+  }
+
   async function ocr(file, progress) {
     if (globalThis.OCR?.blocked()) throw Error('OCR خاموش است؛ دکمه‌ی «👁 OCR» را روشن کن');
     await loadTess(); onProgress = progress;
@@ -125,7 +133,7 @@
       worker = Tesseract.createWorker(['fas', 'eng'], 1, {
         logger: m => m.status === 'recognizing text' && onProgress && onProgress(Math.round(m.progress * 100))
       }).then(async w => {
-        try { await w.setParameters({ preserve_interword_spaces: '1' }); } catch {}
+        try { await w.setParameters({ preserve_interword_spaces: '0' }); } catch {}
         return w;
       }).catch(e => { worker = null; throw Error('داده‌ی زبان دانلود نشد (' + (e.message || e) + ')'); });
     }
@@ -138,7 +146,7 @@
       const r2 = await w.recognize(clean(retryCanvas, true));
       if ((r2?.data?.confidence || 0) > (r?.data?.confidence || 0)) r = r2;
     }
-    const fixed = postFix(r?.data?.text || '');
+    const fixed = monitored(r?.data);
     return fixed.text;
   }
 
@@ -149,7 +157,7 @@
       worker = Tesseract.createWorker(['fas', 'eng'], 1, {
         logger: m => m.status === 'recognizing text' && onProgress && onProgress(Math.round(m.progress * 100))
       }).then(async w => {
-        try { await w.setParameters({ preserve_interword_spaces: '1' }); } catch {}
+        try { await w.setParameters({ preserve_interword_spaces: '0' }); } catch {}
         return w;
       }).catch(e => { worker = null; throw Error('داده‌ی زبان دانلود نشد (' + (e.message || e) + ')'); });
     }
@@ -163,7 +171,7 @@
       const r2 = await w.recognize(clean(c2, true));
       if ((r2?.data?.confidence || 0) > (r?.data?.confidence || 0)) r = r2;
     }
-    const fixed = postFix(r?.data?.text || '');
+    const fixed = monitored(r?.data);
     return {
       text: fixed.text,
       confidence: Math.round(r?.data?.confidence || 0),

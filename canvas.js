@@ -82,7 +82,7 @@
     show('code'); errors.hidden = false; errors.textContent = notes.length ? notes.join('\n') : 'خطای ساختاری قابل اصلاحی پیدا نشد.';
   }
   function panel(f, i) {
-    const area = $('textarea', { spellcheck: false, dir: 'ltr', value: f.code });
+    const area = $('textarea', { spellcheck: false, dir: f.lang === 'text' ? 'auto' : 'ltr', className: f.lang === 'text' ? 'prose' : '', value: f.code });
     area.oninput = () => { f.code = area.value; };
     const d = $('details', {}, $('summary', {}, $('span', { textContent: f.name }), $('small', { textContent: f.code.split('\n').length + ' خط' })), area);
     d.ontoggle = () => { if (d.open) current = i; };

@@ -13,6 +13,7 @@
     organ('motor', 'both', 500, 340, 'قشر حرکتی و مخچه (پاها)', 'کدنویسی: تبدیل قصد به اجرا', 'استعاره: کد به «حرکت» تشبیه شده است', 'coder coder-lib coder-site coder-projects coder-fix canvas'),
     organ('discourse', 'both', 750, 580, 'شبکه‌ی فهم گفتمان', 'خلاصه و زنجیره‌ی علت', 'فهم متن بلند هر دو نیم‌کره را درگیر می‌کند', 'condense'),
     organ('vision', 'left', 250, 700, 'قشر بینایی و ناحیه‌ی خواندن', 'فایل، کتاب، OCR', 'دیدن دوطرفه و شناخت واژه‌ی نوشتاری چپ‌غالب است', 'attach book reader file-intent focus ocr-switch sources sources-ui chat-files chat-book semantic bm25'),
+    organ('cingulate', 'both', 500, 180, 'قشر کمربندی قدامی', 'پایش خطا و اعلام تردید', 'در پایش خطا و تعارض نقش دارد؛ ماژول فقط استعاره‌ای مهندسی از آن است', 'monitor'),
     organ('memory', 'both', 500, 600, 'هیپوکامپ', 'حافظه و مرور فعال', 'ساخت خاطره‌ی تازه به هیپوکامپ وابسته است', 'memory memory-manager memory-samples idb-store session-memory conversation conversation-manager storage memory-size fusion learn editor study'),
     organ('amygdala', 'both', 500, 500, 'بادامه', 'بازتاب ایمنی', 'در تشخیص تهدید نقش دارد', 'safety'),
     organ('thalamus', 'both', 500, 420, 'تالاموس', 'رساندن پیام به اندام درست', 'ایستگاه تقویت و مسیریابی پیام‌ها', 'brain-intent brain expert-core brain-setup agents hybrid engine assistant model-manager chat-controller chat-steps'),

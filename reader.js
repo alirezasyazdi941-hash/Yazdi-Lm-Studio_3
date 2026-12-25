@@ -41,8 +41,11 @@
 
   /** صفحه‌ها ← جمله‌ها (با شماره صفحه و سرفصل)، بدون سربرگ تکراری و بخش منابع */
   function parse(pages) {
+    const M = root.Monitor || (typeof require === 'function' ? require('./monitor.js') : null);
+    const toc = new Set(pages.filter(p => M?.isToc(p.text)));
+    const skipToc = toc.size < pages.length;
     /* نشانه‌های فهرست (نویسه‌ی خصوصی فونت، مربع‌ها) مرز جمله‌اند، نه متن */
-    pages = pages.map(p => ({ ...p, text: p.text.replace(/[\uE000-\uF8FF\u25A0-\u25FF\u2261\u2630\u2022\uFFFD]+/g, '\n\u0001').replace(/[\u0002-\u0008\u000B-\u001F]/g, '') }));
+    pages = pages.map(p => ({ ...p, toc: skipToc && toc.has(p), text: p.text.replace(/[\uE000-\uF8FF\u25A0-\u25FF\u2261\u2630\u2022\uFFFD]+/g, '\n\u0001').replace(/[\u0002-\u0008\u000B-\u001F]/g, '') }));
     const count = new Map(), key = l => norm(l).replace(/\d+/g, '#');
     for (const p of pages) for (const k of new Set(p.text.split('\n').map(key))) count.set(k, (count.get(k) || 0) + 1);
     const running = k => pages.length >= 4 && count.get(k) > pages.length * .4;
@@ -52,11 +55,11 @@
       for (const s of buf.split(/(?<=[.!?؟])\s+(?=\D)/)) {
         const t = s.replace(/\s+/g, ' ').trim();
         const letters = (t.match(/\p{L}/gu) || []).length;
-        if (t.length >= 30 && t.length <= 1600 && letters > t.length * .55 && !refs) sents.push({ text: t, page: from, head, i: sents.length });
+        if (t.length >= 30 && t.length <= 1600 && letters > t.length * .55 && !refs && !M?.noisy(t)) sents.push({ text: t, page: from, head, i: sents.length });
       }
       buf = ''; from = null;
     };
-    for (const p of pages) for (const raw of p.text.split('\n')) {
+    for (const p of pages) for (const raw of p.toc ? [] : p.text.split('\n')) {
       if (raw.startsWith('\u0001')) flush();
       const l = raw.replace(/\u0001/g, '').trim(), k = key(l);
       if (!l || running(k) || /^[\s\d۰-۹\-–|]+$/.test(l)) continue;
@@ -65,7 +68,7 @@
         if (!refs && !heads.some(h => norm(h.text) === norm(l))) heads.push({ text: l, page: p.n });
         continue;
       }
-      if (!title && l.length >= 8 && l.length <= 150 && /\p{L}{3}/u.test(l)) title = l;
+      if (!title && l.length >= 8 && l.length <= 150 && (l.match(/\p{L}{3,}/gu) || []).length >= 2 && !M?.noisy(l)) title = l;
       if (from === null) from = p.n;
       buf += (/\p{L}-$/u.test(buf) && /^[a-z]/.test(l) ? (buf = buf.slice(0, -1), '') : buf ? ' ' : '') + l;
       if (/[.!?؟]$/.test(l) || buf.length > 1500) flush();
