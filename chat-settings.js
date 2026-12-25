@@ -30,7 +30,7 @@
     }
     $('gear').onclick = open;
     const bookStat = () => BOOK.ready.then(() => { $('bstat').textContent = BOOK.status(); $('bdel').disabled = !BOOK.has(); });
-    $('bdel').onclick = async () => { if (!confirm('کتاب و متن خوانده‌شده‌ی آن حذف شود؟')) return; try { await BOOK.remove(); } catch { alert('حذف نشد؛ دوباره امتحان کن'); } bookStat(); };
+    $('bdel').onclick = async () => { if (!confirm('همه‌ی کتاب‌ها و متن خوانده‌شده‌شان حذف شود؟')) return; try { await BOOK.remove(); } catch { alert('حذف نشد؛ دوباره امتحان کن'); } bookStat(); };
     $('close').onclick = () => $('dlg').close();
     $('ok').onclick = () => {
       const u = $('url').value.trim();

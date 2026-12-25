@@ -1,5 +1,5 @@
 /* Alireza Yazdi LM — کار آفلاین. بعد از هر تغییر، VERSION را یک عدد بالا ببر. */
-const VERSION = 'aylm-v18.9';
+const VERSION = 'aylm-v19.0';
 const FILES = [
  "./",
  "agent-executor.js",

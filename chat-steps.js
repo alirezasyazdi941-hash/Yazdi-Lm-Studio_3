@@ -108,7 +108,7 @@
         ? Quality.filter(EVIDENCE.annotate(q, (activeCtx && SOURCES.within(q, activeCtx)) || SOURCES.answer(q), allSources))
         : null;
       const fromPdf = BOOK.command(q, bookSay()) || (!math && !unclear && !command && !own && !HYB.smalltalk(q) ? Quality.filter(await book.answer(q)) : null);
-      const cited = own_src && fromPdf?.pages ? { ...own_src, pages: fromPdf.pages } : own_src;
+      const cited = own_src && fromPdf?.pages ? { ...own_src, pages: fromPdf.pages, book: fromPdf.book } : own_src;
       const st = models.getStatus();
 
       if (unclear) r = unclear;

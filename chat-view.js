@@ -84,7 +84,7 @@
       b.onclick = async () => {
         b.disabled = true;
         try {
-          const i = new Image(); i.src = await BOOK.image(n); i.alt = 'صفحه ' + n;
+          const i = new Image(); i.src = await BOOK.image(n, m.book); i.alt = 'صفحه ' + n;
           i.style.cssText = 'display:block;width:100%;margin-top:8px;border-radius:8px';
           d.style.maxWidth = '100%'; b.after(i);
         } catch (e) { b.disabled = false; alert(e.message); }

@@ -42,6 +42,7 @@
         src: reply.src,
         fb: reply.fb,
         pages: reply.pages,
+        book: reply.book,
         art: reply.art,
         confidence: reply.confidence,
         calibration: reply.calibration,
