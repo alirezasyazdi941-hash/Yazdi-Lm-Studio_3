@@ -1,5 +1,10 @@
 # Alireza Yazdi LM
 
+## نسخه ۲۰
+- کتابخانه‌ی چندکتابی: کتاب‌ها · کتاب ۲ · حذف کتاب ۲
+- ترجمه‌ی کامل سند (doc-translate.js): ترجمه کامل · ادامه ترجمه · توقف ترجمه · ترجمه صفحه ۳ · دانلود ترجمه · ایمیل ترجمه: …
+- سهمیه‌ی MyMemory: روزی ۵٬۰۰۰ نویسه، با ایمیل ۵۰٬۰۰۰. اگر «مدل بزرگ» تنظیم شده باشد، ترجمه با آن انجام می‌شود.
+
 Persian chat assistant by Alireza Pourhossein Yazdi. Flat, static, runs fully in the browser.
 
 - Neuro-symbolic logic (`neurosym.js`): a small neural word tagger turns Persian sentences into facts and rules; a forward-chaining engine (modus ponens / tollens, negation, contradiction, open world) answers with a proof. The tagger is trained on synthetic sentences only, separately from the language model; check the shown parse for free-form wording

@@ -16,7 +16,7 @@
    * @param onRetry    (question) فرستادن دوبارهٔ پرسش
    * @param onSources  باز کردن تنظیمات منابع
    */
-  function create({ log, onFeedback, onRetry, onSources }) {
+  function create({ log, onFeedback, onRetry, onSources, onDownload }) {
     const scroll = () => { log.scrollTop = 1e9; };
 
     function bubble(m) {
@@ -78,6 +78,11 @@
       const a = document.createElement('a'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.textContent = '🔗 ' + l.title; a.style.cssText = 'display:block;margin-top:8px;color:inherit';
       d.appendChild(a);
+    }
+    if (m.dl) for (const [kind, label] of [['html', '⬇️ دانلود ترجمه'], ['both', '⬇️ دوزبانه'], ['word', '⬇️ Word']]) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.onclick = () => onDownload?.(m.dl, kind);
+      d.appendChild(b);
     }
     for (const n of m.pages || []) {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = '📄 صفحه ' + n.toLocaleString('fa');

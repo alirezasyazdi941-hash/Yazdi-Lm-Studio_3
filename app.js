@@ -11,7 +11,7 @@
     set(k, v) { try { localStorage.setItem('aylm.' + k, JSON.stringify(v)); } catch {} }
   };
   const showStatus = st => {
-    $('mode').textContent = st.modeText + ' · نسخه ۱۹';
+    $('mode').textContent = st.modeText + ' · نسخه ۲۰';
     $('mstat').textContent = st.modelLabel;
   };
 
@@ -83,13 +83,20 @@
       memoryManager.recordEvent('feedback', { good, src: m.src, confidence: m.confidence });
     },
     onRetry: q => chat.send(q),
-    onSources: () => settings.open()
+    onSources: () => settings.open(),
+    onDownload: (id, kind) => docs.download(id, kind)
   });
   const book = ChatBook.create({ view, conversation, models });
+  let trBox = null;
+  const docs = DocTranslate.create({
+    models,
+    notify: r => { trBox?.remove(); view.bubble(conversation.addAssistant(r)); },
+    progress: t => { if (!trBox?.isConnected) trBox = view.bubble({ text: t, transient: true }); else trBox.querySelector('.txt').textContent = t; }
+  });
   const chat = ChatController.create({
     conversation, view,
-    steps: ChatSteps.create({ view, conversation, models, memory: memoryManager, bot, learner, executor: agentExecutor, book, bookSay: book.say, brain: BrainSetup.create() }),
-    files: ChatFiles.create({ view, conversation, models, bot, bookSay: book.say }),
+    steps: ChatSteps.create({ view, conversation, models, memory: memoryManager, bot, learner, executor: agentExecutor, book, bookSay: book.say, brain: BrainSetup.create(), docs }),
+    files: ChatFiles.create({ view, conversation, models, bot, bookSay: book.say, docs }),
     score: (reply, q) => ASSISTANT.scoreResponse(reply, q),
     route: q => AGENTS.route(q),
     sources: async () => {

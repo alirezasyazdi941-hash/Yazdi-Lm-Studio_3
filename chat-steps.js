@@ -3,7 +3,7 @@
      finish: 'agent' امتیازدهی + نام دستیار در استدلال | 'web' امتیازدهی | 'main' امتیازدهی + حافظهٔ گفتگو
      art:    اگر true، کد ساخته‌شده خودکار در کنواس باز شود */
 (function (root) {
-  function create({ view, conversation, models, memory, bot, learner, executor, book, bookSay, brain }) {
+  function create({ view, conversation, models, memory, bot, learner, executor, book, bookSay, brain, docs }) {
     const agent = (reply, art) => reply ? { reply, finish: 'agent', art: !!art && !!reply.art } : null;
 
     /** سلام، تشکر، خداحافظی… پیش از همهٔ موتورها، مگر کاربر خودش جوابی یاد داده باشد */
@@ -105,7 +105,7 @@
       const unclear = !proved && !command && ASSISTANT.explain(q);
       const activeCtx = conversation.getActiveContext();
       const own_src = !proved && !unclear && !command && !own && !/کتاب|صفحه/.test(q)
-        ? Quality.filter(EVIDENCE.annotate(q, (activeCtx && SOURCES.within(q, activeCtx)) || SOURCES.answer(q), allSources))
+        ? Quality.filter(EVIDENCE.annotate(q, (activeCtx && conversation.getContexts().slice().reverse().reduce((hit, c) => hit || SOURCES.within(q, c), null)) || SOURCES.answer(q), allSources))
         : null;
       const fromPdf = BOOK.command(q, bookSay()) || (!math && !unclear && !command && !own && !HYB.smalltalk(q) ? Quality.filter(await book.answer(q)) : null);
       const cited = own_src && fromPdf?.pages ? { ...own_src, pages: fromPdf.pages, book: fromPdf.book } : own_src;
@@ -150,7 +150,13 @@
       return { reply: r, finish: 'main' };
     }
 
-    return [greeting, experts, planner, assistants, why, basics, web, reasoning];
+    /** ترجمه‌ی کامل سند و دستورهایش؛ پیش از مترجم جمله */
+    async function documents({ raw }) {
+      const c = docs && DocTranslate.parse(raw);
+      return c ? { reply: await docs.command(c), finish: 'web' } : null;
+    }
+
+    return [documents, greeting, experts, planner, assistants, why, basics, web, reasoning];
   }
 
   root.ChatSteps = { create };

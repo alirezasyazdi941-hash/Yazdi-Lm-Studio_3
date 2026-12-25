@@ -19,6 +19,7 @@
     };
     const target = h => (new RegExp(`(?:به|to|into|in) (?:زبان )?(${ANY})`, 'i').exec(h) || [])[1];
     if (/^(?:لطفا )?(?:این )?(?:(?:متن|فایل) )?(?:را |رو )?ترجمه ?(?:کن|کنید)?[.!]?$/.test(s)) return null;
+    if (/^(?:لطفا )?ترجمه(?:ی|\u200cی)? کامل(?: (?:کن|کنید))?[.!]?$/.test(s)) return null;
     let m = /^([^:\n]{0,70}?(?:ترجمه|translate)[^:\n]{0,40}?)(?::|\n)([\s\S]+)$/i.exec(s);
     if (m) return make(m[2], target(m[1]), m[1]);
     m = new RegExp(`^([\\s\\S]+?)\\s+(?:را |رو )?(?:(?:به|در) (?:زبان )?(${ANY}) )?ترجمه ?(?:کن|کنید)[.!]?$`).exec(s);
@@ -52,17 +53,22 @@
     return out;
   }
 
+  const entities = t => t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  /* یک تکه (تا ۵۰۰ بایت). ترجمه‌ی ماشینی بر حافظه‌ی ترجمه‌ی مردمی مقدم است (آن گاهی پرت است) */
+  async function one(c, from, to, email) {
+    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(c)}&langpair=${from}|${to}` + (email ? '&de=' + encodeURIComponent(email) : ''), { signal: AbortSignal.timeout(20000) });
+    const data = await res.json().catch(() => null);
+    const got = data?.responseData?.translatedText;
+    if (res.status === 429 || +data?.responseStatus === 429 || /MYMEMORY WARNING|USED ALL AVAILABLE/i.test(got + ' ' + data?.responseDetails)) throw Object.assign(Error('سهمیه‌ی روزانه‌ی MyMemory تمام شد'), { quota: true });
+    if (!res.ok || +data?.responseStatus !== 200 || !got) throw Error(data?.responseDetails || 'network');
+    const mt = (data.matches || []).find(m => m['created-by'] === 'MT!' && m.translation);
+    return entities(mt ? mt.translation : got);
+  }
   async function online(text, from, to) {
     const lines = [];
     for (const line of text.split('\n')) {
       const parts = [];
-      for (const c of chunk(line)) {
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(c)}&langpair=${from}|${to}`, { signal: AbortSignal.timeout(12000) });
-        const data = await res.json();
-        const t = data?.responseData?.translatedText;
-        if (!res.ok || +data.responseStatus !== 200 || !t) throw Error(data?.responseDetails || 'network');
-        parts.push(t.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
-      }
+      for (const c of chunk(line)) parts.push(await one(c, from, to));
       lines.push(parts.join(' '));
     }
     return lines.join('\n');
@@ -125,6 +131,6 @@
     return translate({ text: body.slice(0, 4000), from, to }, load).then(r => (cut ? { ...r, text: r.text + '\n\n(فقط ۴۰۰۰ نویسهٔ اول ترجمه شد.)' } : r));
   }
 
-  const api = { expert, parse, chunk, translate, file };
+  const api = { expert, parse, chunk, translate, file, one };
   if (node) module.exports = api; else root.Translator = api;
 })(typeof window !== 'undefined' ? window : globalThis);

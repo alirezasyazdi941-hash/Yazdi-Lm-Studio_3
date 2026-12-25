@@ -2,7 +2,7 @@
 (function (root) {
   const SOLVE = /حل|حساب|جواب|چند|محاسبه/;
 
-  function create({ view, conversation, models, bot, bookSay }) {
+  function create({ view, conversation, models, bot, bookSay, docs }) {
     function solveText(q, text) {
       if (!q || SOLVE.test(q)) {
         const out = [];
@@ -32,16 +32,18 @@
     }
     const { msg: u } = conversation.addUser(q || '(پیوست)', { att: att.map(({ url, ...x }) => x) });
     view.bubble({ ...u, att });
+    let added = 0;
     const wait = view.wait('دارم می‌خوانم…'), say = wait.say;
     let r = null;
+    const ask = DocTranslate.parse(q), doc = ask?.cmd === 'start' ? ask : null;
     const st = models.getStatus();
     try {
       for (const it of items) {
         try {
           if (/\.pdf$/i.test(it.file.name)) {
             say('کتاب را باز می‌کنم…');
-            await BOOK.ready; const no = await BOOK.add(it.file, bookSay());
-            notes.push('«' + it.file.name + '» کتاب شماره‌ی ' + no.toLocaleString('fa') + ' شد. کتاب‌های قبلی سر جایشان هستند؛ کتاب‌ها به نوبت صفحه‌به‌صفحه خوانده و روی همین گوشی نگه داشته می‌شوند. همین حالا هم می‌توانی از صفحه‌های خوانده‌شده بپرسی.\nدستورها: کتاب‌ها · کتاب ۱ · حذف کتاب ۱ · توقف کتاب · ادامه کتاب · صفحه ۱۲۰' + (q ? '\n\nسؤالت را بعد از خوانده‌شدن چند صفحه دوباره بفرست.' : ''));
+            await BOOK.ready; const no = await BOOK.add(it.file, bookSay()); added = no;
+            notes.push('«' + it.file.name + '» کتاب شماره‌ی ' + no.toLocaleString('fa') + ' شد. کتاب‌های قبلی سر جایشان هستند؛ کتاب‌ها به نوبت صفحه‌به‌صفحه خوانده و روی همین گوشی نگه داشته می‌شوند. همین حالا هم می‌توانی از صفحه‌های خوانده‌شده بپرسی.\nدستورها: کتاب‌ها · کتاب ۱ · حذف کتاب ۱ · توقف کتاب · ادامه کتاب · صفحه ۱۲۰' + (q && !doc ? '\n\nسؤالت را بعد از خوانده‌شدن چند صفحه دوباره بفرست.' : ''));
           } else if (it.kind === 'image') {
             if (st.hasVision) images.push(await ATTACH.dataURL(it.file, 1600, .85));
             else {
@@ -58,6 +60,12 @@
           } else notes.push('«' + it.file.name + '» را می‌توانی همین‌جا پخش کنی، ولی هنوز محتوای ویدیو و صدا را نمی‌فهمم.');
         } catch (e) { notes.push(it.file.name + ': ' + e.message); }
       }
+      const pdf = items.find(it => /\.pdf$/i.test(it.file.name));
+      if (doc && added) {
+        await BOOK.ready;
+        const t = await docs.book(added, doc.to);
+        notes.push(t.text); r = { text: '', src: 'مترجم', steps: ['مترجم سند'], dl: t.dl };
+      }
       const all = texts.map(t => t.text).join('\n\n');
       if (all) conversation.setActiveContext(SOURCES.make(texts.map(t => t.name).join('، '), 'عمومی', all));
       for (const t of texts.filter(t => !t.image && t.text.length > 200)) {
@@ -70,6 +78,8 @@
         const prompt = (q || 'این تصویر را دقیق توضیح بده.') + (all ? '\n\nمتن فایل پیوست:\n' + all.slice(0, 8000) : '');
         r = await models.generateRemote([{ type: 'text', text: prompt }, ...images.map(url => ({ type: 'image_url', image_url: { url } }))], conversation.recentTurns(10));
         r.steps = ['ارسال تصویر به مدل بینایی'];
+      } else if (all && doc && !pdf && !texts.some(t => t.image)) {
+        r = await docs.textFile(texts.map(t => t.name).join('، '), all, doc.to);
       } else if (all) {
         const ctx = conversation.getActiveContext();
         r = (await Translator.file(q, all, async n => (await fetch(n)).json())) || solveText(q, all) || (q && SOURCES.within(q, ctx));
