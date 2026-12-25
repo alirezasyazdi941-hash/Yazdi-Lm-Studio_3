@@ -18,14 +18,41 @@
   }
   async function wiki(topic, lang = 'fa') {
     const api = `https://${lang}.wikipedia.org/w/api.php?origin=*&format=json&action=query&`;
-    const s = await get_(api + new URLSearchParams({ list: 'search', srsearch: topic, srlimit: 3 }), 'json');
+    const s = await get_(api + new URLSearchParams({ list: 'search', srsearch: topic, srlimit: lang.length > 2 ? 3 : 4 }), 'json');
     const out = [];
     for (const hit of s.query?.search || []) {
       const j = await get_(api + new URLSearchParams({ prop: 'extracts', explaintext: 1, titles: hit.title, redirects: 1 }), 'json');
       const p = Object.values(j.query?.pages || {})[0];
-      if (p?.extract?.length > 80) out.push({ name: p.title, url: `https://${lang}.wikipedia.org/wiki/` + encodeURIComponent(p.title.replace(/ /g, '_')), text: p.extract.slice(0, 60000).replace(/^=+ *(.*?) *=+$/gm, '$1.') });
+      if (p?.extract?.length > 80) out.push({ name: p.title, url: `https://${lang}.wikipedia.org/wiki/` + encodeURIComponent(p.title.replace(/ /g, '_')), text: p.extract.split(/\n=+ *(?:جستارهای وابسته|منابع|پیوند به بیرون|پانویس|See also|References|External links) *=+/)[0].slice(0, 60000).replace(/^=+ *(.*?) *=+$/gm, '$1.') });
     }
     return out;
+  }
+  /* حافظهٔ صفحه‌های خوانده‌شده روی همین دستگاه (IndexedDB) */
+  const idb = () => new Promise((ok, no) => { const r = indexedDB.open('aylm-web', 1); r.onupgradeneeded = () => r.result.createObjectStore('pages', { keyPath: 'url' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  async function store(docs) {
+    try {
+      const os = (await idb()).transaction('pages', docs ? 'readwrite' : 'readonly').objectStore('pages');
+      if (docs) return docs.forEach(d => os.put(d));
+      return await new Promise(ok => { const r = os.getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => ok([]); });
+    } catch { return []; }
+  }
+  /* ویکی‌پدیای فارسی و انگلیسی + نتایج وب (با اجازهٔ واسطه) + حافظه */
+  async function deep(topic) {
+    const safe = p => p.catch(() => []);
+    const found = (await Promise.all([safe(wiki(topic, 'fa')), safe(wiki(topic, 'en'))])).flat();
+    const search = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(topic);
+    if (await io.allow(search)) {
+      try {
+        const md = await get_(READER + search);
+        const urls = [...new Set([...md.matchAll(/uddg=([^&)\s]+)/g)].map(m => decodeURIComponent(m[1])))].filter(u => !/duckduckgo|wikipedia/.test(u)).slice(0, 6);
+        const pages = await Promise.allSettled(urls.map(read));
+        found.push(...pages.filter(p => p.status === 'fulfilled').map(p => p.value));
+      } catch { /* جستجوی عمومی در دسترس نبود */ }
+    }
+    if (found.length) store(found);
+    const terms = Q.terms(topic);
+    const old = (await store()).filter(d => !found.some(f => f.url === d.url) && terms.length && terms.every(t => d.text.includes(t))).slice(0, 4);
+    return [...found, ...old];
   }
   function safeURL(s) {
     let u; try { u = new URL(s); } catch { return null; }
@@ -43,7 +70,7 @@
       text = /<html|<!doctype/i.test(raw.slice(0, 500)) ? get('SOURCES', './sources.js').htmlText(raw) : raw;
     } catch {
       if (!await io.allow(u)) throw Error('این سایت اجازهٔ خواندن مستقیم نمی‌دهد و استفاده از واسطه را نپذیرفتی');
-      text = strip(await get_(READER + u)); via = 'واسطهٔ r.jina.ai';
+      text = strip((await get_(READER + u)).replace(/^[\s\S]*?Markdown Content:\s*/, '')); via = 'واسطهٔ r.jina.ai';
     }
     if (text.length < 80) throw Error('متن قابل خواندنی در صفحه پیدا نشد');
     return { name: new URL(u).hostname, url: u, text: text.slice(0, 60000), via };
@@ -75,7 +102,7 @@
   }
 
   /* ---- ۳) دستورها ---- */
-  const COMMAND = /^\s*(وب|جستجو در وب|جست‌وجو|اینترنت|بخوان|استنتاج)\s*:\s*([\s\S]+)$/;
+  const COMMAND = /^\s*(عمیق|وب|جستجو در وب|جست‌وجو|اینترنت|بخوان|استنتاج)\s*:\s*([\s\S]+)$/;
   const BARE = /^\s*(https?:\/\/\S+)\s*(.*)$/;
   const match = q => COMMAND.test(q) || BARE.test(q);
   const reply = (text, steps, docs) => ({ text, steps, src: SRC, links: docs && links(docs), docs });
@@ -98,12 +125,13 @@
         return reply('با قطعیت نمی‌توانم نتیجه بگیرم.' + (found ? ' مرتبط‌ترین متن:\n\n' + found.text : ''), ['جمله‌های قابل تجزیه برای اثبات کافی نبود', note], page);
       }
       const topic = arg.replace(/[؟?]/g, '').replace(/^(ایا|آیا) /, '').replace(/\s+(چیست|چیه|کیست|است|کجاست)$/, '').trim();
-      let docs = await wiki(topic, /[\u0600-\u06FF]/.test(topic) ? 'fa' : 'en');
+      let docs = cmd === 'عمیق' ? await deep(topic) : await wiki(topic, /[\u0600-\u06FF]/.test(topic) ? 'fa' : 'en');
+      if (!/فیلم|movie|film/.test(topic)) { const d = docs.filter(x => !/\((فیلم|film)\)/.test(x.name)); if (d.length) docs = d; }
       if (!docs.length) return reply('در ویکی‌پدیا چیزی پیدا نکردم. اگر نشانی صفحه را داری بنویس: بخوان: https://…', ['جست‌وجوی ویکی‌پدیا بی‌نتیجه بود']);
       page = docs;
       const proved = /^\s*(آیا|ایا) /.test(arg) && infer(docs, arg);
       const found = answerFrom(docs, arg) || { text: docs[0].text.slice(0, 500) + '…\n— ' + docs[0].name };
-      return reply((proved ? proved.text.replace('از مقدمه‌ها', 'از جمله‌های صفحه') + '\n\n' : '') + found.text, ['جست‌وجو در ویکی‌پدیا', `خواندن ${docs.length} مقاله`, 'بازیابی معنایی و استخراج جمله‌ها', ...(proved ? proved.premises.map(s => 'مقدمه: ' + s) : []), note], docs);
+      return reply((proved ? proved.text.replace('از مقدمه‌ها', 'از جمله‌های صفحه') + '\n\n' : '') + found.text, [cmd === 'عمیق' ? 'جستجوی عمیق (ویکی فارسی و انگلیسی، وب، حافظه)' : 'جست‌وجو در ویکی‌پدیا', `خواندن ${docs.length} صفحه`, 'بازیابی معنایی و استخراج جمله‌ها', ...(proved ? proved.premises.map(s => 'مقدمه: ' + s) : []), note], docs);
     } catch (e) { return reply('نشد: ' + (e.name === 'AbortError' ? 'پاسخ خیلی طول کشید' : e.message === 'Failed to fetch' || e.message === 'Load failed' ? 'ارتباط برقرار نشد؛ اینترنت یا VPN را بررسی کن' : e.message), ['درخواست اینترنتی ناموفق']); }
   }
   const api = { setup, match, run, read, wiki, infer, answerFrom, safeURL };

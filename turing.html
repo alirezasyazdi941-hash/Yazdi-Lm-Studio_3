@@ -1,0 +1,40 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>آزمون تورینگ</title>
+<style>:root{color-scheme:dark}body{margin:0 auto;max-width:560px;padding:env(safe-area-inset-top) 16px 32px;background:#07080d;color:#eee;font:16px/1.9 system-ui}
+button,input,select{font:inherit;padding:8px 14px;border-radius:12px;border:1px solid #333;background:#151722;color:#eee;margin:4px 0}button.p{background:#5b45e0}
+#log{height:45vh;overflow:auto;border:1px solid #262836;border-radius:14px;padding:10px}.m{margin:6px 0;white-space:pre-wrap}.me{color:#a99bff}[hidden]{display:none!important}iframe{position:fixed;left:-9999px;width:390px;height:700px}a{color:#6cc4ff}</style>
+<a href="./">→ بازگشت به گفتگو</a><h2>آزمون تورینگ</h2>
+<section id="intro"><p>در هر دور طرف مقابل شما <b>یا یک انسان است یا هوش مصنوعی</b> (تصادفی). حداقل ۳ پیام بفرستید و حدس بزنید. زمان تأخیر هر دو طرف عمداً شبیه‌سازی می‌شود. پرسیدن مستقیم «آدمی یا ربات؟» خلاف قانون است (ربات راستش را می‌گوید). بعد از هر دور جواب درست گفته می‌شود. اطلاعات خصوصی ننویسید: پیام‌ها در دور انسانی از سرویس عمومی ntfy.sh می‌گذرند.</p>
+<label><input type="checkbox" id="ok"> آگاهانه و داوطلبانه شرکت می‌کنم</label><br>
+<input id="room" placeholder="کد اتاق"><br><button class="p" id="judge">من داورم</button> <button id="host">من همیار انسانی‌ام (گوشی دوم)</button>
+<p>دو نفر لازم است: داور و همیار، با یک کد اتاق (طولانی و غیرقابل‌حدس) روی دو گوشی. اول همیار وارد شود.</p><div id="stats"></div><button id="csv">خروجی CSV</button> <button id="clear">پاک کردن نتایج</button></section>
+<section id="chat" hidden><p id="st"></p><div id="log"></div><input id="txt" placeholder="پیام…" style="width:70%"> <button class="p" id="send">ارسال</button>
+<div id="vote" hidden><button data-v="human">انسان بود</button> <button data-v="ai">هوش مصنوعی بود</button></div><button id="next" hidden>دور بعد</button></section>
+<script>
+const $=s=>document.getElementById(s),KEY='aylm-turing';let role,url,who,sent,round=0,id=0,bot,es;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}},save=r=>{try{localStorage.setItem(KEY,JSON.stringify(r))}catch{}};
+function stats(){const r=load(),p=a=>a.length?Math.round(a.filter(x=>x.who!==x.vote).length/a.length*100)+'٪':'—';$('stats').textContent=`دورها: ${r.length} · ربات انسان پنداشته شد: ${p(r.filter(x=>x.who==='ai'))} · انسان ربات پنداشته شد: ${p(r.filter(x=>x.who==='human'))}`}
+function add(t,me){const d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=(me?'شما: ':'طرف مقابل: ')+t;$('log').append(d);d.scrollIntoView()}
+const post=o=>fetch(url,{method:'POST',body:JSON.stringify(o)}).catch(()=>$('st').textContent='ارسال نشد؛ اینترنت یا VPN را بررسی کنید.');
+const wait=t=>new Promise(r=>setTimeout(r,t));
+async function start(r){const code=$('room').value.trim();if(!$('ok').checked||code.length<6)return alert('رضایت را تیک بزنید و کد اتاق حداقل ۶ نویسه بنویسید.');
+role=r;url='https://ntfy.sh/aylm-tt-'+encodeURIComponent(code);$('intro').hidden=true;$('chat').hidden=false;
+es=new EventSource(url+'/sse');es.onerror=()=>$('st').textContent='ارتباط اتاق قطع است…';
+es.onmessage=async e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch{return}
+ if(role==='host'){if(m.from==='judge'){if(m.round!==round){round=m.round;$('log').textContent=''}add(m.text)}}
+ else if(m.from==='host'&&who==='human'&&m.round===round){const n=round;await wait(1500+Math.random()*3000);if(n===round)add(m.text)}};
+ if(r==='judge')newRound();else $('st').textContent='شما همیار هستید. طبیعی جواب دهید؛ منتظر پیام داور…'}
+function newRound(){round=Date.now();sent=0;who=crypto.getRandomValues(new Uint8Array(1))[0]&1?'ai':'human';$('log').textContent='';$('vote').hidden=true;$('next').hidden=true;$('send').disabled=false;$('st').textContent='دور تازه؛ شروع کنید.';
+ bot?.remove();bot=document.createElement('iframe');bot.src='index.html';bot.ready=new Promise(ok=>bot.onload=()=>{bot.contentDocument.getElementById('new').click();ok()});document.body.append(bot)}
+async function askBot(t){const n=round,f=bot;await f.ready;const w=f.contentWindow,d=f.contentDocument;
+ const got=new Promise(ok=>{w.addEventListener('aylm-reply',e=>ok(e.detail),{once:true});setTimeout(()=>ok('یک لحظه، متوجه نشدم. دوباره می‌گویی؟'),25000)});
+ d.getElementById('inp').value=t;d.getElementById('send').click();const a=(await got).replace(/[*`#]/g,'').slice(0,400);await wait(3000+a.length*40+Math.random()*3000);if(n===round)add(a)}
+$('send').onclick=()=>{const t=$('txt').value.trim();if(!t)return;$('txt').value='';add(t,1);
+ if(role==='host')return post({from:'host',round,text:t});
+ if(who==='ai')askBot(t);else post({from:'judge',round,text:t});if(++sent>=3)$('vote').hidden=false};
+$('txt').onkeydown=e=>e.key==='Enter'&&$('send').click();
+$('vote').onclick=e=>{const v=e.target.dataset.v;if(!v)return;const r=load();r.push({at:new Date().toISOString(),who,vote:v,messages:sent});save(r);
+ $('st').textContent=`طرف شما ${who==='ai'?'هوش مصنوعی':'انسان'} بود. حدس ${v===who?'درست ✅':'اشتباه ❌'}`;$('vote').hidden=true;$('next').hidden=false;$('send').disabled=true;round=0;stats()};
+$('next').onclick=newRound;$('judge').onclick=()=>start('judge');$('host').onclick=()=>start('host');
+$('csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['at,who,vote,messages\n'+load().map(x=>[x.at,x.who,x.vote,x.messages].join()).join('\n')]));a.download='turing.csv';a.click()};
+$('clear').onclick=()=>{save([]);stats()};stats();
+</script></html>
