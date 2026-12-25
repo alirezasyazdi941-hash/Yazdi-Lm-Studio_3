@@ -5,6 +5,15 @@
 
 ## تاریخچه‌ی نسخه‌ها · Version history
 
+### نسخه ۲۴ · v24
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| حافظه‌ی رویدادی و معنایی تا ۱۰۰ پیام (session-memory.js): «پیام ۵ چه بود»، «درباره‌ی X چه گفتیم»، «خلاصه گفتگو»، «اسم من چیست» · Episodic and semantic working memory | پاسخ‌گویی به کل گفتگو · Answer about the whole conversation |
+| نمایشگر حافظه‌ی کاری؛ پاک‌شدن با چت جدید · Working-memory meter, cleared on new chat | دیده‌شدن مصرف حافظه · Make usage visible |
+| کش LRU با TTL برای «وب:» و «عمیق:»، نسخه‌ی قبلی هنگام قطعی · LRU web cache, stale-if-error | کم‌کردن درخواست شبکه · Fewer network requests |
+| صف سریالی پیام‌ها · Serial message queue | پیام‌های پشت‌سرهم به نوبت اجرا شوند · Process messages in order |
+| «خلاصه بده از فایل بالا» به خواننده می‌رسد · Natural summary phrasing | به برنامه‌ریز چندنیتی می‌رفت · It went to the planner |
+
 ### نسخه ۲۳ · v23
 | تغییر · Change | دلیل · Reason |
 |---|---|

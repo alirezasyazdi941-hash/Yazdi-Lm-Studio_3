@@ -1,12 +1,17 @@
 /* مدیر گفتگو (Conversation Manager): تاریخچهٔ نوبت‌ها، ارجاع/هم‌مرجعی، خلاصهٔ چرخشی برای کانتکست بلند و ثبت در حافظه */
 (function (root) {
-  function create({ memory, storage, hyb, maxMessages = 200 } = {}) {
+  function create({ memory, storage, hyb, maxMessages = 400 } = {}) {
     const key = 'aylm.chat';
     const load = () => {
       try { return storage ? (JSON.parse(storage.getItem(key)) || []) : []; } catch { return []; }
     };
     const persist = arr => {
-      try { if (storage) storage.setItem(key, JSON.stringify(arr.slice(-maxMessages))); } catch {}
+      if (!storage) return;
+      const list = arr.slice(-maxMessages);
+      try { storage.setItem(key, JSON.stringify(list)); }
+      catch { // سهمیه‌ی مرورگر پر است: جواب‌های قدیمی کوتاه ذخیره می‌شوند
+        try { storage.setItem(key, JSON.stringify(list.map((m, i) => i < list.length - 20 && !m.me ? { ...m, text: String(m.text).slice(0, 600), steps: undefined, evidence: undefined } : m))); } catch {}
+      }
     };
 
     let messages = load();

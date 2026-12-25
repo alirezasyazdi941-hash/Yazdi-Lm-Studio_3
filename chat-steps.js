@@ -37,6 +37,12 @@
       return agent(CODER.solve(AGENTS.clean(raw)) || FaGrammar.solve(raw) || FaTokenizer.solve(raw), true);
     }
 
+    /** حافظه‌ی رویدادی و معنایی همین گفتگو */
+    function recall({ raw }) {
+      const reply = window.SessionMemory?.handle(raw, conversation.getMessages());
+      return reply ? { reply, finish: 'web' } : null;
+    }
+
     /** دستیار خواننده: خلاصه و پرسش از کتاب یا فایل، پیش از موتورهای دیگر */
     async function reader({ raw }) {
       const key = s => HYB.norm(String(s).replace(/[؟?!.]/g, '')).trim();
@@ -167,7 +173,7 @@
       return c ? { reply: await docs.command(c), finish: 'web' } : null;
     }
 
-    return [documents, greeting, reader, experts, planner, assistants, why, basics, web, reasoning];
+    return [documents, greeting, recall, reader, experts, planner, assistants, why, basics, web, reasoning];
   }
 
   root.ChatSteps = { create };

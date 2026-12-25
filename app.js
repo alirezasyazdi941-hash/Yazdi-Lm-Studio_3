@@ -11,7 +11,7 @@
     set(k, v) { try { localStorage.setItem('aylm.' + k, JSON.stringify(v)); } catch {} }
   };
   const showStatus = st => {
-    $('mode').textContent = st.modeText + ' · نسخه ۲۳';
+    $('mode').textContent = st.modeText + ' · نسخه ۲۴';
     $('mstat').textContent = st.modelLabel;
   };
 
@@ -86,6 +86,11 @@
     onSources: () => settings.open(),
     onDownload: (id, kind) => docs.download(id, kind)
   });
+  WEB.run = SessionMemory.cached(WEB.run);
+  /* پیام‌هایی که هنگام کار فرستاده شوند به نوبت اجرا می‌شوند */
+  const queue = [];
+  const meter = () => { $('wm').textContent = SessionMemory.line(conversation.getMessages()) + (queue.length ? ` · در صف: ${queue.length.toLocaleString('fa')}` : ''); };
+  new MutationObserver(meter).observe($('log'), { childList: true });
   const book = ChatBook.create({ view, conversation, models });
   let trBox = null;
   const docs = DocTranslate.create({
@@ -106,7 +111,7 @@
     },
     openArt: art => CANVAS.open(art, true),
     hasAttachments: () => ATTACH.has(),
-    onBusy: v => { $('send').disabled = v; }
+    onBusy: v => { if (!v) { meter(); if (queue.length) setTimeout(() => chat.send(queue.shift())); } }
   });
   const settings = ChatSettings.init({ $, ls, memory: memoryManager, models, bot, learner, updateMode });
 
@@ -115,8 +120,12 @@
   const fill = text => { $('inp').value = text; grow(); $('inp').focus(); };
   $('form').onsubmit = e => {
     e.preventDefault();
-    if (chat.isBusy()) return;
-    const v = $('inp').value; $('inp').value = ''; grow();
+    const v = $('inp').value;
+    if (chat.isBusy()) {
+      if (!v.trim() || ATTACH.has()) return;
+      queue.push(v); $('inp').value = ''; grow(); meter(); return;
+    }
+    $('inp').value = ''; grow();
     chat.send(v);
   };
   $('inp').oninput = grow;
@@ -124,7 +133,7 @@
   ChatChips.mount($('chips'), { fill, send: chat.send });
   $('new').onclick = () => {
     if (chat.isBusy() || (conversation.getMessages().length && !confirm('گفتگو پاک شود؟'))) return;
-    conversation.reset(); window.Reader?.reset(); SKILLS.resetStory(); view.render([]);
+    conversation.reset(); queue.length = 0; SessionMemory.cache.clear(); window.Reader?.reset(); SKILLS.resetStory(); view.render([]);
   };
 
   for (const x of [...bot.memory.taught]) {
@@ -133,6 +142,7 @@
       ls.set('mem', bot.memory);
     }
   }
-  view.render(conversation.getMessages()); updateMode();
+  view.render(conversation.getMessages()); updateMode(); meter();
+  $('wm').onclick = () => alert(SessionMemory.status(conversation.getMessages()));
   models.init();
 })();
