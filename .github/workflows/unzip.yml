@@ -1,0 +1,39 @@
+name: Unzip
+on:
+  push:
+    paths: ['*.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and commit
+        run: |
+          shopt -s nullglob dotglob
+          for round in 1 2 3; do
+            for z in *.zip; do
+              t=$(mktemp -d)
+              unzip -o -q "$z" -d "$t" -x '__MACOSX/*' '.github/*' '*/.github/*'
+              rm "$z"
+              items=("$t"/*)
+              if [ ${#items[@]} -eq 1 ] && [ -d "${items[0]}" ]; then
+                cp -a "${items[0]}"/. .
+              else
+                cp -a "$t"/. .
+              fi
+            done
+          done
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "unzip"
+          git push
+      - name: Rebuild GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages build not requested"
