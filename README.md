@@ -5,6 +5,14 @@
 
 ## تاریخچه‌ی نسخه‌ها · Version history
 
+### نسخه ۲۵ · v25
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| دستیار تلفیق (fusion.js) با زیردستیارهای فهم، بازیاب، اثبات‌گر و داور؛ دستور «تلفیق: …» · Fusion assistant with sub-agents | هم‌راستایی کتاب، منبع، حافظه، BM25 و منطق · Align retrieval, memory and logic |
+| پیگیری سؤال («بیشتر توضیح بده»، «کاربردش چیست») و اثبات از گفته‌های کاربر · Follow-ups and proofs from conversation | فهم پرسش وابسته به گفتگو · Context-dependent prompts |
+| BM25 + سه‌حرفی + بازخورد شبه‌مرتبط با RRF · Rank fusion | بازیابی مقاوم‌تر (هنوز ارزیابی کمّی نشده) · More robust retrieval (not yet benchmarked) |
+| حجم لمسی هر لایه و هر منبع (memory-size.js)؛ جداکردن داده‌ی نمونه · Touchable sizes; sample records shown apart | شفافیت گزارش · Honest reporting |
+
 ### نسخه ۲۴ · v24
 | تغییر · Change | دلیل · Reason |
 |---|---|

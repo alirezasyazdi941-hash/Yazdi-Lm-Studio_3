@@ -13,11 +13,19 @@
     SOURCES.set(docs); const box = $('slist'); box.textContent = '';
     for (const d of docs) {
       const row = document.createElement('div'), t = document.createElement('span'), b = document.createElement('button');
-      row.className = 'litem'; t.textContent = `${d.name} · ${d.cat} · ${d.chunks.length} تکه · ${window.Storage_ ? Storage_.size(Storage_.measure(d)) : ''}`; b.type = 'button'; b.textContent = 'حذف';
+      row.className = 'litem src'; t.className = 'sname'; t.dir = 'auto'; t.textContent = d.name;
+      if (window.MemSize) t.appendChild(MemSize.chip(`${d.cat} · ${d.chunks.length.toLocaleString('fa')} تکه · `, Storage_.measure(d), 'msize meta'));
+      b.type = 'button'; b.textContent = 'حذف';
       b.onclick = async () => { if (!confirm('منبع حذف شود؟\n' + d.name)) return; docs = docs.filter(x => x !== d); draw(); await db(s => s.delete(d.id)).catch(() => say('حذف ذخیره نشد')); };
       row.append(t, b); box.appendChild(row);
     }
   }
+  window.drawSources = () => {
+    draw();
+    const t = $('stotal'); if (!t || !window.MemSize) return;
+    t.textContent = '';
+    t.appendChild(MemSize.chip(`جمع منابع: ${docs.length.toLocaleString('fa')} · `, docs.reduce((a, d) => a + Storage_.measure(d), 0), 'msize total'));
+  };
   async function add(name, text, json) {
     const d = SOURCES.make(name, $('scat').value, text, json);
     if (!d.chunks.length) throw Error('متنی پیدا نشد');

@@ -43,6 +43,20 @@
       return reply ? { reply, finish: 'web' } : null;
     }
 
+    /* داده‌های دستیار تلفیق: پیام جاری از تاریخچه کنار گذاشته می‌شود */
+    const fusionData = () => ({
+      history: conversation.getMessages().slice(0, -1).slice(-200),
+      books: window.BOOK?.passages?.() || [],
+      sources: SOURCES.all(),
+      taught: bot.memory.taught.filter(t => !t.note)
+    });
+    function fusion({ raw }) {
+      if (WEB.match(raw.trim())) return null;
+      const forced = window.Fusion?.command(raw);
+      const reply = window.Fusion?.answer(forced || raw, fusionData(), { force: !!forced });
+      return reply ? { reply, finish: 'web' } : null;
+    }
+
     /** دستیار خواننده: خلاصه و پرسش از کتاب یا فایل، پیش از موتورهای دیگر */
     async function reader({ raw }) {
       const key = s => HYB.norm(String(s).replace(/[؟?!.]/g, '')).trim();
@@ -127,8 +141,12 @@
 
       const fromReader = !proved && !unclear && !command && !own && !fromPdf && !HYB.smalltalk(q) ? await window.Reader?.loose(q) : null;
 
+      /* پیش از «نمی‌دانم» و اینترنت: جست‌وجوی تلفیقی در کتاب، منبع، حافظه و آموخته‌ها */
+      const fused = !proved && !unclear && !command && !own && !fromPdf && !cited && !fromReader && !HYB.smalltalk(q) && /[؟?]|چیست|چیه|چگونه|چطور|توضیح/.test(q) ? window.Fusion?.answer(q, fusionData(), { fallback: true }) : null;
+
       if (unclear) r = unclear;
       else if (fromReader) r = fromReader;
+      else if (fused) r = fused;
       else if (fromPdf && !cited) r = fromPdf;
       else if (proved) r = proved;
       else if (cited) r = cited;
@@ -173,7 +191,7 @@
       return c ? { reply: await docs.command(c), finish: 'web' } : null;
     }
 
-    return [documents, greeting, recall, reader, experts, planner, assistants, why, basics, web, reasoning];
+    return [documents, greeting, recall, reader, fusion, experts, planner, assistants, why, basics, web, reasoning];
   }
 
   root.ChatSteps = { create };

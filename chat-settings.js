@@ -2,6 +2,7 @@
 (function (root) {
   function init({ $, ls, memory, models, bot, learner, updateMode }) {
     function updateMemoryStats() {
+      if ($('memsize') && window.MemSize) MemSize.layers($('memsize'), memory);
       const el = $('memstats');
       if (!el) return;
       const st = memory.stats();
@@ -26,7 +27,7 @@
       ['url', 'key', 'model'].forEach(k => $(k).value = cfg[k] || '');
       $('vision').checked = !!cfg.vision;
       if ($('ctxwin')) $('ctxwin').value = models.getContextBudget();
-      editor.open(); count(); bookStat(); updateMemoryStats(); $('dlg').showModal();
+      editor.open(); count(); bookStat(); window.drawSources?.(); updateMemoryStats(); $('dlg').showModal();
     }
     $('gear').onclick = open;
     const bookStat = () => BOOK.ready.then(() => { $('bstat').textContent = BOOK.status(); $('bdel').disabled = !BOOK.has(); });

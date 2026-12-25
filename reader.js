@@ -289,7 +289,8 @@
     return reply(`جواب این سؤال را در «${src.name}» پیدا نکردم و حدس نمی‌زنم.${partial}\nبا واژه‌های خود متن بپرس، یا برای اینترنت بنویس: وب: ${q}`);
   }
 
-  const api = { intent, answer, parse, ask, norm, setLexicon, partsFor };
+  root.Reader_core = { prove };
+  const api = { prove, intent, answer, parse, ask, norm, setLexicon, partsFor };
   if (typeof module !== 'undefined' && module.exports) return void (module.exports = api);
 
   /* ---- مرورگر: انتخاب سند و مدل بزرگ ---- */

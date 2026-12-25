@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yazdi LM">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 <header>
@@ -43,9 +43,10 @@
   </form>
 </footer>
 <dialog id="dlg">
-  <h3>تنظیمات <small>· نسخهٔ ۲۴</small></h3>
+  <h3>تنظیمات <small>· نسخهٔ ۲۵</small></h3>
   <h4>حافظه‌های تفکیک‌شده (۶ لایه)</h4>
   <p id="memstats"></p>
+  <div id="memsize" class="sizes"></div>
   <h4>آموخته‌ها — <span id="count"></span></h4>
   <textarea id="ltext" rows="3" placeholder="متن را بنویس یا بچسبان…"></textarea>
   <div class="row"><button id="ladd" class="pri" type="button">افزودن</button><button id="lcancel" type="button" hidden>انصراف</button></div>
@@ -71,6 +72,7 @@
   <textarea id="stext" rows="3" placeholder="متن منبع را بچسبان…"></textarea>
   <div class="row"><button id="sadd" class="pri" type="button">افزودن متن</button><label class="btn">فایل<input id="sfile" type="file" multiple accept=".txt,.md,.pdf,.json,.jsonl,.html,.htm,image/*" hidden></label><button id="smath" type="button">جزوه ریاضی</button></div>
   <p id="smsg"></p>
+  <div id="stotal" class="sizes"></div>
   <div id="slist"></div>
   <h4>مدل خودم — <span id="mstat">وصل نیست</span></h4>
   <p>یک مدل کوچک (۴ میلیون پارامتر) داخل برنامه هست و خودش روشن می‌شود. برای مدل بزرگ‌ترت، از Drive یا Files هر دو فایل <b dir="ltr">model.bin</b> و <b dir="ltr">model.json</b> را با هم انتخاب کن. یک بار کافی است؛ روی همین گوشی می‌ماند و جایی آپلود نمی‌شود.</p>
@@ -125,12 +127,13 @@
 <script src="coder-fix.js?v=17"></script>
 <script src="coder.js?v=17"></script>
 <script src="canvas.js?v=25"></script>
-<script src="sources-ui.js?v=31"></script>
+<script src="sources-ui.js?v=33"></script>
 <script src="attach.js?v=30"></script>
 <script src="book.js?v=31"></script>
-<script src="reader.js?v=32"></script>
+<script src="reader.js?v=33"></script>
 <script src="storage.js?v=31"></script>
 <script src="session-memory.js?v=32"></script>
+<script src="memory-size.js?v=33"></script>
 <script src="exam-solvers.js?v=17"></script>
 <script src="exam.js?v=17"></script>
 <script src="router.js?v=17"></script>
@@ -162,13 +165,14 @@
 <script src="chat-view.js?v=31"></script>
 <script src="chat-book.js?v=20"></script>
 <script src="chat-files.js?v=30"></script>
-<script src="chat-steps.js?v=32"></script>
+<script src="fusion.js?v=33"></script>
+<script src="chat-steps.js?v=33"></script>
 <script src="natural.js?v=2"></script>
 <script src="modes.js?v=1"></script>
 <script src="chat-controller.js?v=27"></script>
 <script src="chat-chips.js?v=25"></script>
-<script src="chat-settings.js?v=20"></script>
-<script src="app.js?v=32"></script>
+<script src="chat-settings.js?v=33"></script>
+<script src="app.js?v=33"></script>
 <script src="pwa.js"></script>
 </body>
 </html>
