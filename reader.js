@@ -162,11 +162,9 @@
     if (/^موضوع( اصلی)?( این| همین)?( (متن|فایل|کتاب|مقاله|جزوه))?( (چیست|چیه|چی است))?$/.test(s) || /^(این |همین )?(متن|فایل|کتاب|مقاله|جزوه) (درباره|راجع به|در مورد)( ی)? (چیست|چیه|چی|چه (چیزی|موضوعی))( است)?$/.test(s)) return { kind: 'topic' };
     if (new RegExp(`^(?:نکات|نکته های|نکته ها)(?: ی)? ?(?:مهم|کلیدی|اصلی)${DOC}${END}`).test(s)) return { kind: 'points' };
     if (new RegExp(`^(?:فهرست|سرفصل ?(?:ها)?|فصل ?ها)(?: ی)?${DOC}(?: (?:چیست|چیه))?${END}`).test(s)) return { kind: 'outline' };
-    /* هر جمله‌ای که جز «خلاصه» فقط واژه‌ی اشاره به فایل و درخواست داشته باشد */
-    if (/(^| )(خلاصه|چکیده)/.test(s)) {
-      const FILLER = new Set(norm('خلاصه چکیده خلاصه اش ای از فایل کتاب متن جزوه مقاله سند pdf پی دی اف بالا قبلی این همین آن اون را رو ی یه یک بده بگو کن کنید بنویس می خوام خواهم میخوام میخواهم لطفا برام برایم به من کل تمام کامل جامع مفصل و ازش شده فرستادم فرستاده پیوست آپلود').split(' '));
-      if (s.split(' ').every(w => FILLER.has(w))) return { kind: 'summary', parts };
-    }
+    /* بیان طبیعی: «خلاصه فایل آخر که ارسال شد» (file-intent.js) */
+    const natural = (root.FileIntent || require('./file-intent.js')).detect(s);
+    if (natural) return { ...natural, parts };
     if ((m = /^(?:معنی|معنای|مترادف|متضاد|هم ?معنی)(?: ی)? (.+?) (?:در|توی|تو)(?: (?:این|همین))? (?:متن|فایل|کتاب|مقاله|جزوه)(?: (?:چیست|چیه))?$/.exec(s))) return { kind: 'word', word: m[1] };
     if (new RegExp(`^(?:واژه ?نامه|واژگان|لغات|اصطلاحات)(?: ی)?${DOC}${END}`).test(s)) return { kind: 'glossary' };
     if (/(مسئله|مسأله|مساله|تمرین|سوال|سؤال|معادله|تست)(?: ?ها)?(?: ی| یی)?.*(متن|فایل|کتاب|جزوه|صفحه ?\d+).*(حل|جواب)|^(?:این )?(?:فایل|کتاب|جزوه|متن)(?: را| رو)? حل کن|^حل (?:مسئله|تمرین|سوال|سؤال)(?: ?ها)?(?: ی)? (?:این )?(?:متن|فایل|کتاب|جزوه)/.test(s)) {
@@ -294,7 +292,8 @@
   if (typeof module !== 'undefined' && module.exports) return void (module.exports = api);
 
   /* ---- مرورگر: انتخاب سند و مدل بزرگ ---- */
-  let focus = null;   // آخرین پیوست همین نشست: {book: id} یا {name, text}
+  const store = root.FocusStore.create(root.localStorage);
+  let focus = store.load();   // آخرین پیوست: {book: id} یا {name, text}
   const current = async () => {
     await BOOK.ready;
     if (focus?.text) return { name: focus.name, pages: [{ n: 1, text: focus.text }], total: 1, paged: false };
@@ -321,13 +320,14 @@
       const pages = BOOK.pages(id);
       return { name: b.name, text: `${b.name} — ${fa(pages.length)} از ${fa(b.total)} صفحه\n\n` + pages.map(p => `──── صفحه‌ی ${fa(p.n)} ────\n${p.text.replace(/[\uE000-\uF8FF]/g, '•')}`).join('\n\n') };
     },
-    setBook: id => { focus = { book: id }; },
-    setFile: (name, text) => { focus = { name, text }; },
-    reset: () => { focus = null; },
+    setBook: id => { focus = { book: id }; store.save(focus); },
+    setFile: (name, text) => { focus = { name, text }; store.save(focus); },
+    reset: () => { focus = null; store.clear(); },
     /** درخواست‌های صریح درباره‌ی سند: خلاصه، موضوع، «در این فایل …» */
     async handle(q) {
       const it = intent(q), src = it && await current();
-      if (!src) return null;
+      /* درخواست فایل هرگز به برنامه‌ریز نمی‌رود؛ اگر فایلی نیست صریح بگو */
+      if (!src) return it && ['summary', 'points', 'topic'].includes(it.kind) ? { text: 'فایلی در دسترس ندارم. آن را با دکمه‌ی 📎 دوباره پیوست کن.', src: 'خواننده', steps: ['دستیار خواننده: بدون فایل'] } : null;
       await lexicon();
       /* چهارگزینه‌ای بدون خط محاسباتی هم به EXAM می‌رسد */
       const r = answer(src, q, it), all = src.pages.map(p => p.text).join('\n');

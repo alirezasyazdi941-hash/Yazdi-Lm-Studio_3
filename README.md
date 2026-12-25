@@ -3,7 +3,50 @@
 دستیار فارسیِ درون‌مرورگری، بدون مدل بیرونی · A Persian in-browser assistant with no external models.
 نویسنده · Author: Alireza Pourhossein Yazdi · راهنمای مشارکت · Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 
+## معماری: دو نیم‌کره و بدن · Architecture: two hemispheres and a body
+استعاره‌ای برای سازمان‌دهی کد است، نه ادعای شبیه‌سازی مغز. · An organising metaphor, not a brain simulation.
+
+```mermaid
+flowchart LR
+  U[پیام] --> C[جسم پینه‌ای: cortex.js]
+  C --> L[نیم‌کره‌ی چپ: چشم‌ها، استدلال، برنامه‌ریز، پاها]
+  C --> R[نیم‌کره‌ی راست: زبان، لحن و هنر]
+  H[قلب: وب و حافظه] <--> C
+  L --> O[خروجی]
+  R --> O
+```
+
+| اندام · Organ | نیم‌کره · Side | کار · Role |
+|---|---|---|
+| چشم‌ها · Eyes | چپ · left | فایل، کتاب، تصویر، خلاصه · reading and summaries |
+| استدلال · Reasoning | چپ · left | ریاضی، منطق، اثبات · math, logic, proof |
+| برنامه‌ریز · Planner | چپ · left | چندنیتی · multi-intent tasks |
+| پاها · Legs | چپ · left | کدنویسی · coding |
+| زبان · Tongue | راست · right | دستور زبان، ترجمه · grammar, translation |
+| لحن و هنر · Art | راست · right | لحن، داستان · tone, story |
+| قلب · Heart | هر دو · both | وب و حافظه · web and memory |
+| دانسته‌ها · Knowledge | هر دو · both | داده‌ی همراه · bundled data |
+| جسم پینه‌ای · Callosum | هر دو · both | مسیریابی و خروجی · routing and output |
+| پوسته · Skin | — | ظاهر · UI shell |
+
+فهرست دقیق ماژول‌های هر اندام در `anatomy.js` است و `test-cortex.js` بررسی می‌کند که هر اسکریپت دقیقاً در یک اندام باشد. در برنامه بنویسید: **نقشه مغز**.
+The module list lives in `anatomy.js`; `test-cortex.js` enforces one organ per script. Type **نقشه مغز** in the app.
+
+### محدودیت‌های فعلی · Known limitations
+- فایل‌ها برای سازگاری با گردش‌کار unzip در ریشه مانده‌اند؛ اندام‌ها پوشه نیستند. · Files stay flat for the unzip workflow.
+- متن آخرین فایل تا ۱٬۵۰۰٬۰۰۰ نویسه در حافظه‌ی مرورگر نگه داشته می‌شود (اگر جا باشد) و با «چت جدید» پاک می‌شود. · Last file text is kept in localStorage if it fits.
+- خلاصه استخراجی است (انتخاب جمله‌ها)، نه بازنویسی. · Summaries are extractive.
+- در حالت پژوهشی OCR خاموش است؛ ویدیو و صدا تحلیل نمی‌شوند. · No OCR in research mode; no audio/video analysis.
+
 ## تاریخچه‌ی نسخه‌ها · Version history
+
+### نسخه ۲۶ · v26
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| فهم بیان طبیعی خلاصه و نکته (file-intent.js) · Natural summary phrasing | «خلاصه فایل آخر که ارسال شد» گزارش وظیفه برمی‌گرداند · Returned a task report |
+| درخواستِ فقط‌خلاصه دیگر برنامه‌ی چندنیتی نیست · Summary-only requests are not planned | برنامه‌ریز جواب واقعی نمی‌داد · No real answer |
+| ماندن آخرین فایل پس از بارگذاری دوباره (focus.js) · Last file survives reload | کانون فایل گم می‌شد · Focus was lost |
+| نقشه‌ی اندام‌ها و جسم پینه‌ای (anatomy.js، cortex.js) · Organ map and wiring | ماژولاریتی، مسیر قابل‌دیدن، مهار خطای اندام فرعی · Modularity, trace, fault isolation |
 
 ### نسخه ۲۵ · v25
 | تغییر · Change | دلیل · Reason |
@@ -67,10 +110,9 @@ The service-worker cache was v21.0; no change list was recorded.
 | v1–v4, v12–v15, v17, v19 | ثبت نشده · Not recorded |
 
 ## حجم فایل‌ها · File sizes
-اندازه‌گیری از مخزن در نسخه‌ی ۲۳ (بدون README.md). برای داده‌های روی گوشی در برنامه بنویس: **گزارش حافظه**.
-Measured from the repository at v23 (README.md excluded). For on-device data type **گزارش حافظه** in the app.
+اندازه‌گیری در نسخه‌ی ۲۶ (بدون README.md) · Measured at v26.
 
-**144 فایل · files — 6.01 MB**
+**154 فایل · files — 6.05 MB**
 
 <details><summary>فهرست کامل · Full list</summary>
 
@@ -86,11 +128,11 @@ Measured from the repository at v23 (README.md excluded). For on-device data typ
 | `alireza-yazdi-mini.json` | 49.0 KB |
 | `icon-maskable-512.png` | 42.1 KB |
 | `fa-lex.js` | 30.6 KB |
-| `reader.js` | 27.9 KB |
+| `reader.js` | 28.7 KB |
 | `reason.js` | 23.0 KB |
 | `fa-logic.js` | 22.0 KB |
 | `coder-projects.js` | 20.8 KB |
-| `router.js` | 20.5 KB |
+| `router.js` | 20.7 KB |
 | `knowledge.js` | 17.9 KB |
 | `coder-site.js` | 17.6 KB |
 | `hybrid.js` | 16.9 KB |
@@ -102,13 +144,15 @@ Measured from the repository at v23 (README.md excluded). For on-device data typ
 | `apple-touch-icon.png` | 13.6 KB |
 | `test-v18.js` | 13.2 KB |
 | `assistant.js` | 12.7 KB |
-| `index.html` | 11.4 KB |
+| `index.html` | 12.0 KB |
+| `chat-steps.js` | 11.9 KB |
 | `semantic.js` | 11.3 KB |
 | `skills.js` | 10.8 KB |
 | `web.js` | 10.8 KB |
 | `llm-worker.js` | 10.6 KB |
-| `chat-steps.js` | 10.5 KB |
 | `logic-parse.js` | 10.3 KB |
+| `fusion.js` | 10.0 KB |
+| `session-memory.js` | 9.9 KB |
 | `engine.js` | 9.8 KB |
 | `model-manager.js` | 9.8 KB |
 | `mathx.js` | 9.7 KB |
@@ -119,17 +163,17 @@ Measured from the repository at v23 (README.md excluded). For on-device data typ
 | `canvas.js` | 8.9 KB |
 | `exam.js` | 8.6 KB |
 | `expert-lang.js` | 8.6 KB |
+| `style.css` | 8.5 KB |
 | `scales.js` | 8.4 KB |
 | `lex-fa-en.json` | 8.4 KB |
 | `chat-files.js` | 8.1 KB |
-| `style.css` | 8.0 KB |
 | `grammar.js` | 7.9 KB |
 | `agents.js` | 7.9 KB |
 | `coder.js` | 7.7 KB |
-| `RESEARCH.md` | 7.4 KB |
+| `RESEARCH.md` | 7.6 KB |
+| `app.js` | 7.6 KB |
 | `storage.js` | 6.9 KB |
 | `chat-view.js` | 6.9 KB |
-| `app.js` | 6.8 KB |
 | `planner.js` | 6.5 KB |
 | `turing.html` | 6.2 KB |
 | `learn.js` | 6.1 KB |
@@ -139,25 +183,25 @@ Measured from the repository at v23 (README.md excluded). For on-device data typ
 | `fa-token.js` | 5.7 KB |
 | `memory-manager.js` | 5.5 KB |
 | `test-reader.js` | 5.1 KB |
+| `sources-ui.js` | 5.0 KB |
 | `natural.js` | 4.9 KB |
+| `chat-settings.js` | 4.9 KB |
 | `tone.js` | 4.9 KB |
 | `sources.js` | 4.9 KB |
-| `chat-settings.js` | 4.8 KB |
 | `lang-en.json` | 4.6 KB |
-| `sources-ui.js` | 4.6 KB |
 | `lex-fa-ant.json` | 4.5 KB |
 | `test-logic.js` | 4.4 KB |
 | `test-coder.js` | 4.3 KB |
 | `logic-solve.js` | 4.3 KB |
+| `conversation-manager.js` | 4.3 KB |
 | `chat-controller.js` | 4.2 KB |
 | `test-reason.js` | 4.2 KB |
 | `chat-intents.js` | 4.0 KB |
 | `tokenizer.js` | 4.0 KB |
-| `conversation-manager.js` | 3.9 KB |
 | `norm.js` | 3.8 KB |
 | `test-brain.js` | 3.8 KB |
 | `CONTRIBUTING.md` | 3.7 KB |
-| `sw.js` | 3.5 KB |
+| `sw.js` | 3.6 KB |
 | `exam-sample-1.txt` | 3.4 KB |
 | `test.js` | 3.4 KB |
 | `lab.js` | 3.2 KB |
@@ -168,14 +212,19 @@ Measured from the repository at v23 (README.md excluded). For on-device data typ
 | `lang-fa.json` | 3.0 KB |
 | `math-notes.json` | 2.9 KB |
 | `wordmath.js` | 2.9 KB |
+| `anatomy.js` | 2.7 KB |
 | `test-token.js` | 2.5 KB |
 | `brain-intent.js` | 2.5 KB |
 | `test-web.js` | 2.4 KB |
+| `test-session.js` | 2.4 KB |
 | `exam-solvers.js` | 2.4 KB |
 | `test-doc-translate.js` | 2.4 KB |
 | `test-parser.js` | 2.3 KB |
 | `bm25.js` | 2.3 KB |
+| `test-cortex.js` | 2.2 KB |
 | `bench.js` | 2.2 KB |
+| `cortex.js` | 2.1 KB |
+| `test-fusion.js` | 2.1 KB |
 | `eval-retrieval.js` | 2.1 KB |
 | `task-planner.js` | 2.1 KB |
 | `idb-store.js` | 2.1 KB |
@@ -186,6 +235,8 @@ Measured from the repository at v23 (README.md excluded). For on-device data typ
 | `eval-decoding.js` | 1.9 KB |
 | `test-chat.js` | 1.9 KB |
 | `logic-form.js` | 1.8 KB |
+| `memory-size.js` | 1.8 KB |
+| `file-intent.js` | 1.7 KB |
 | `test-hybrid.js` | 1.6 KB |
 | `exam-sample-2.txt` | 1.6 KB |
 | `test-book.js` | 1.6 KB |
@@ -205,6 +256,7 @@ Measured from the repository at v23 (README.md excluded). For on-device data typ
 | `.github/workflows/unzip.yml` | 1.1 KB |
 | `bench-test.txt` | 1.0 KB |
 | `test-scales.js` | 1.0 KB |
+| `focus.js` | 1.0 KB |
 | `eval-exam.js` | 0.9 KB |
 | `test-assistant.js` | 0.9 KB |
 | `tool-registry.json` | 0.8 KB |

@@ -29,22 +29,15 @@
 </html>
 ```
 
-### ساختار پروژه
-| فایل | کار |
-|---|---|
-| `index.html`، `style.css` | ظاهر و ترتیب بارگذاری اسکریپت‌ها |
-| `app.js` | وصل‌کردن ماژول‌ها |
-| `chat-controller.js`، `chat-steps.js` | مسیر هر پیام |
-| `reader.js`، `book.js` | خواندن کتاب و فایل |
-| `mathx.js`، `reason.js`، `fa-logic.js`، `logic-*.js`، `neurosym.js` | حل‌کننده‌ها و منطق |
-| `lex-*.json`، `lang-*.json`، `atlas-data.js` | دانش و واژگان |
-| `llm-worker.js`، `model-manager.js` | اجرای مدل خودِ پروژه |
+### ساختار: هر ماژول عضو یک اندام است
+فهرست در `anatomy.js` است (توضیح در README). `cortex.js` گام‌های گفتگو را به اندام‌ها وصل می‌کند.
 
 ### افزودن قابلیت
-1. ماژول را بنویسید و مانند بقیه هم در مرورگر و هم در Node قابل استفاده کنید.
-2. در `chat-steps.js` گامی اضافه کنید که `{ reply, finish }` یا `null` برگرداند. ترتیب گام‌ها مهم است.
-3. نام فایل را به `index.html` (با `?v=` تازه) و فهرست `FILES` در `sw.js` بیفزایید.
-4. آزمون `test-*.js` بنویسید.
+1. ماژول کوچک و تک‌کاره بنویسید که هم در مرورگر و هم در Node کار کند.
+2. نامش را به اندام درست در `anatomy.js` بیفزایید.
+3. اگر گام گفتگو است: در `chat-steps.js` تابع نام‌داری برگردانید که `{ reply, finish }` یا `null` بدهد و همان نام را در `ROUTES` در `cortex.js` ثبت کنید. فقط گام فرعی «قابل ردکردن» باشد.
+4. فایل را به `index.html` (با `?v=` تازه) و `FILES` در `sw.js` بیفزایید.
+5. آزمون `test-*.js` بنویسید. برای هر اشکال، اول آزمونی که آن را نشان می‌دهد.
 
 ### مفاد مشارکت
 - هیچ مدل یا سرویس هوش مصنوعی بیرونی اضافه نشود.
@@ -59,10 +52,11 @@
 The core loop: take a message, ask a list of steps in order, show the first answer. The single-file example above is a complete working bot; each function in `steps` is one skill.
 
 ### Adding a feature
-1. Write a module that runs in both the browser and Node, like the existing ones.
-2. Add a step in `chat-steps.js` returning `{ reply, finish }` or `null`. Order matters.
-3. Add the file to `index.html` (new `?v=`) and to `FILES` in `sw.js`.
-4. Add a `test-*.js`.
+1. Write a small single-purpose module that runs in both the browser and Node.
+2. Add it to the right organ in `anatomy.js`.
+3. For a chat step: return a named function from `chat-steps.js` that yields `{ reply, finish }` or `null`, and register the name in `ROUTES` in `cortex.js`. Mark only secondary steps as skippable.
+4. Add the file to `index.html` (new `?v=`) and to `FILES` in `sw.js`.
+5. Add a `test-*.js`; for a bug, write the failing case first.
 
 ### Terms of contribution
 - No external AI models or AI services.

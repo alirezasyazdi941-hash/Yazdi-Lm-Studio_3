@@ -58,7 +58,7 @@
     };
     $('wipe').onclick = () => {
       if (confirm('همه چیزهایی که یادش داده‌ای پاک شود؟')) {
-        bot.clear(); HYB.restore({}); memory.clear(); editor.open(); count(); updateMemoryStats();
+        bot.clear(); HYB.restore({}); memory.clear(); window.Reader?.reset(); editor.open(); count(); updateMemoryStats();
       }
     };
     $('mfile').onchange = async e => {

@@ -11,7 +11,7 @@
     set(k, v) { try { localStorage.setItem('aylm.' + k, JSON.stringify(v)); } catch {} }
   };
   const showStatus = st => {
-    $('mode').textContent = st.modeText + ' · نسخه ۲۵';
+    $('mode').textContent = st.modeText + ' · نسخه ۲۶';
     $('mstat').textContent = st.modelLabel;
   };
 
@@ -100,7 +100,7 @@
   });
   const chat = ChatController.create({
     conversation, view,
-    steps: ChatSteps.create({ view, conversation, models, memory: memoryManager, bot, learner, executor: agentExecutor, book, bookSay: book.say, brain: BrainSetup.create(), docs }),
+    steps: Cortex.wire(ChatSteps.create({ view, conversation, models, memory: memoryManager, bot, learner, executor: agentExecutor, book, bookSay: book.say, brain: BrainSetup.create(), docs })),
     files: ChatFiles.create({ view, conversation, models, bot, bookSay: book.say, docs }),
     score: (reply, q) => ASSISTANT.scoreResponse(reply, q),
     route: q => AGENTS.route(q),

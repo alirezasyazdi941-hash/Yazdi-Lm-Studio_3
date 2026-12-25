@@ -145,6 +145,8 @@
     const clauses = splitClauses(q);
     const matched = TASK_SPECS.filter(spec => spec.re.test(t));
     if (!matched.length) return [];
+    // فقط خواندن/جست‌وجو/استخراج یک کارِ خواننده است، نه برنامه‌ی چندنیتی
+    if (matched.every(m => ['doc', 'search', 'extract'].includes(m.id)) && /خلاصه|چکیده/.test(t)) return [];
 
     // اگر کاربر «مدل هوش مصنوعی / پی‌دی‌اف / ریاضی / اثبات» خواست، مطمئن شو زنجیره منطقی کامل باشد
     const ids = new Set(matched.map(m => m.id));
