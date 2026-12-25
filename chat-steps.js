@@ -37,6 +37,14 @@
       return agent(CODER.solve(AGENTS.clean(raw)) || FaGrammar.solve(raw) || FaTokenizer.solve(raw), true);
     }
 
+    /** دستیار خواننده: خلاصه و پرسش از کتاب یا فایل، پیش از موتورهای دیگر */
+    async function reader({ raw }) {
+      const key = s => HYB.norm(String(s).replace(/[؟?!.]/g, '')).trim();
+      if (WEB.match(raw.trim()) || bot.memory.taught.some(t => !t.note && key(t.q) === key(raw))) return null;
+      const reply = await window.Reader?.handle(raw, models, conversation);
+      return reply ? { reply, finish: 'web' } : null;
+    }
+
     /** «چرا؟» دربارهٔ جواب قبلی */
     function why({ raw }) {
       if (!/^\s*چرا\s*[؟?]?\s*$/.test(raw)) return null;
@@ -111,7 +119,10 @@
       const cited = own_src && fromPdf?.pages ? { ...own_src, pages: fromPdf.pages, book: fromPdf.book } : own_src;
       const st = models.getStatus();
 
+      const fromReader = !proved && !unclear && !command && !own && !fromPdf && !HYB.smalltalk(q) ? await window.Reader?.loose(q, models, conversation) : null;
+
       if (unclear) r = unclear;
+      else if (fromReader) r = fromReader;
       else if (fromPdf && !cited) r = fromPdf;
       else if (proved) r = proved;
       else if (cited) r = cited;
@@ -156,7 +167,7 @@
       return c ? { reply: await docs.command(c), finish: 'web' } : null;
     }
 
-    return [documents, greeting, experts, planner, assistants, why, basics, web, reasoning];
+    return [documents, greeting, reader, experts, planner, assistants, why, basics, web, reasoning];
   }
 
   root.ChatSteps = { create };

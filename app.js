@@ -11,7 +11,7 @@
     set(k, v) { try { localStorage.setItem('aylm.' + k, JSON.stringify(v)); } catch {} }
   };
   const showStatus = st => {
-    $('mode').textContent = st.modeText + ' · نسخه ۲۰';
+    $('mode').textContent = st.modeText + ' · نسخه ۲۲';
     $('mstat').textContent = st.modelLabel;
   };
 
@@ -124,7 +124,7 @@
   ChatChips.mount($('chips'), { fill, send: chat.send });
   $('new').onclick = () => {
     if (chat.isBusy() || (conversation.getMessages().length && !confirm('گفتگو پاک شود؟'))) return;
-    conversation.reset(); SKILLS.resetStory(); view.render([]);
+    conversation.reset(); window.Reader?.reset(); SKILLS.resetStory(); view.render([]);
   };
 
   for (const x of [...bot.memory.taught]) {

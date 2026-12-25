@@ -3,6 +3,18 @@
   const SOLVE = /حل|حساب|جواب|چند|محاسبه/;
 
   function create({ view, conversation, models, bot, bookSay, docs }) {
+    /* سؤال همراه PDF: بعد از تمام‌شدن خواندن جواب داده می‌شود (کادر پیام قفل نمی‌ماند) */
+    async function later(q, id) {
+      try {
+        await new Promise(ok => setTimeout(ok, 0));
+        await BOOK.finished();
+        const info = BOOK.info(id);
+        if (!info || !window.Reader) return;
+        Reader.setBook(id);
+        const r = await Reader.handle(q, models, conversation) || await Reader.handle('در این فایل ' + q, models, conversation);
+        if (r) view.bubble(conversation.addAssistant({ ...r, text: 'جواب سؤالت «' + q + '»:\n\n' + r.text }));
+      } catch (e) { view.bubble(conversation.addAssistant({ text: 'نتوانستم سؤال همراه فایل را جواب بدهم: ' + e.message, src: 'خطا', steps: ['دستیار خواننده'] })); }
+    }
     function solveText(q, text) {
       if (!q || SOLVE.test(q)) {
         const out = [];
@@ -42,8 +54,9 @@
         try {
           if (/\.pdf$/i.test(it.file.name)) {
             say('کتاب را باز می‌کنم…');
-            await BOOK.ready; const no = await BOOK.add(it.file, bookSay()); added = no;
-            notes.push('«' + it.file.name + '» کتاب شماره‌ی ' + no.toLocaleString('fa') + ' شد. کتاب‌های قبلی سر جایشان هستند؛ کتاب‌ها به نوبت صفحه‌به‌صفحه خوانده و روی همین گوشی نگه داشته می‌شوند. همین حالا هم می‌توانی از صفحه‌های خوانده‌شده بپرسی.\nدستورها: کتاب‌ها · کتاب ۱ · حذف کتاب ۱ · توقف کتاب · ادامه کتاب · صفحه ۱۲۰' + (q && !doc ? '\n\nسؤالت را بعد از خوانده‌شدن چند صفحه دوباره بفرست.' : ''));
+            await BOOK.ready; const no = await BOOK.add(it.file, bookSay()); added = no; window.Reader?.setBook(no);
+            if (q && !DocTranslate.parse(q)) later(q, no);
+            notes.push('«' + it.file.name + '» کتاب شماره‌ی ' + no.toLocaleString('fa') + ' شد. کتاب‌های قبلی سر جایشان هستند؛ کتاب‌ها به نوبت صفحه‌به‌صفحه خوانده و روی همین گوشی نگه داشته می‌شوند. همین حالا هم می‌توانی از صفحه‌های خوانده‌شده بپرسی.\nدستورها: کتاب‌ها · کتاب ۱ · حذف کتاب ۱ · توقف کتاب · ادامه کتاب · صفحه ۱۲۰' + (q && !doc ? '\n\nسؤالت را نگه داشتم؛ وقتی خواندن تمام شد خودم جواب می‌دهم.' : ''));
           } else if (it.kind === 'image') {
             if (st.hasVision) images.push(await ATTACH.dataURL(it.file, 1600, .85));
             else {
@@ -80,7 +93,10 @@
         r.steps = ['ارسال تصویر به مدل بینایی'];
       } else if (all && doc && !pdf && !texts.some(t => t.image)) {
         r = await docs.textFile(texts.map(t => t.name).join('، '), all, doc.to);
+      } else if (all && q && window.Reader && (window.Reader.setFile(texts.map(t => t.name).join('، '), all), r = await window.Reader.handle(q, models, conversation))) {
+        /* خواننده جواب داد */
       } else if (all) {
+        window.Reader?.setFile(texts.map(t => t.name).join('، '), all);
         const ctx = conversation.getActiveContext();
         r = (await Translator.file(q, all, async n => (await fetch(n)).json())) || solveText(q, all) || (q && SOURCES.within(q, ctx));
         if (!r && q && st.hasRemote) r = await models.generateRemote(q + '\n\nمتن پیوست:\n' + all.slice(0, 8000), conversation.recentTurns(10));

@@ -262,6 +262,8 @@
   })().catch(e => console.warn('book library load failed', e));
   root.BOOK = {
     info: id => { const b = id ? byId(id) : active(); return b && { id: b.id, name: b.name, size: b.size, total: b.total }; },
+    pages: id => (byId(id)?.pages || []).slice().sort((a, c) => a.n - c.n),
+    finished: () => job,
     pageText: (id, n) => byId(id)?.pages.find(p => p.n === n)?.text,
     busy: () => running,
     passages: () => books.flatMap(b => b.pages.map(p => ({ name: b.name + ' صفحه ' + p.n, page: p.n, text: p.text }))), add, answer, command, image, remove, status, ready, has: () => books.length > 0 };
