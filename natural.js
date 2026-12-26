@@ -4,7 +4,12 @@
   const node = typeof module !== 'undefined' && module.exports;
   const I = node ? require('./chat-intents.js') : root.ChatIntents;
   const T = node ? require('./tone.js') : root.Tone;
-  const state = { name: null, formal: false, used: {} };
+  let store = null, saved = null;
+  try { store = root.localStorage; saved = store?.getItem('aylm.name') || null; } catch {}
+  const state = { name: saved, formal: false, used: {} };
+  const remember = n => { state.name = n; try { n ? store?.setItem('aylm.name', n) : store?.removeItem('aylm.name'); } catch {} };
+  /* نرمال‌ساز مشترک «آ» را «ا» می‌کند؛ برای خودِ نام، نویسه‌ی اصلی نگه داشته می‌شود */
+  const original = (raw, n) => String(raw).replace(/ي/g, 'ی').replace(/ك/g, 'ک').split(/[^\p{L}\u200c]+/u).find(w => w.replace(/[أإآ]/g, 'ا').replace(/\u200c/g, '') === n.replace(/[أإآ]/g, 'ا')) || n;
 
   /* از گزینه‌ها یکی که بار قبل نیامده */
   function pick(key, list) {
@@ -39,19 +44,19 @@
 
     const named = t.match(/^(?:سلام )?(?:اسم من|اسمم|من اسمم) ([\p{L}]{2,20}?)(?: است| هست|ه)?$/u);
     if (named && !/^(چیه|چیست|چی)$/.test(named[1])) {
-      state.name = named[1];
+      remember(original(raw, named[1]));
       return out(`خوشوقتم ${state.name}! 🙂`);
     }
     if (/^(اسم من|اسمم) (چیه|چیست|چی بود)$/.test(t))
       return out(state.name ? `اسمت ${state.name} است.` : 'هنوز اسمت را نگفته‌ای. چی صدایت کنم؟');
 
     const fix = t.match(/(?:اشتباه|نه ).*(?:^| )من ([\p{L}]{2,20}?)(?:ا?م| هستم)$/u);
-    if (fix) { state.name = fix[1]; return out(`ببخشید ${state.name}، حق با توست. از این به بعد به همین اسم صدایت می‌کنم.`); }
+    if (fix) { remember(original(raw, fix[1])); return out(`ببخشید ${state.name}، حق با توست. از این به بعد به همین اسم صدایت می‌کنم.`); }
 
-    const CAN = /(چه کار(هایی|ی)?|چیکار(ا)?) ?(ها )?(بلدی|می ?کنی|می ?تونی( بکنی)?|می ?توانی( بکنی)?|از دستت بر ?می ?اد)/;
+    const CAN = /(چه کار(هایی|ایی|ی)?|چیکار(ا)?) ?(ها )?(بلدی|می ?کنی|می ?تونی( بکنی)?|می ?توانی( بکنی)?|از دستت بر ?می ?اد)/;
     const asksCan = CAN.test(t);
     /* بقیهٔ پیام باید فقط احوال‌پرسی باشد تا سؤال‌های واقعی نادیده گرفته نشوند */
-    const rest = asksCan ? t.replace(CAN, ' ').replace(/بگو ببینم|بگو|ببینم/g, ' ').trim() : t;
+    const rest = asksCan ? t.replace(CAN, ' ').replace(/بگو ببینم|بگو|ببینم|لطفا|بفرمایید|داداش|رفیق|عزیز|خواهشمندم/g, ' ').replace(/\s+/g, ' ').trim() : t;
     const names = I.detect(rest);
     if (asksCan && rest && !names.length) return null;
     if (names.includes('identity') || (!asksCan && !names.length)) return null;
@@ -67,6 +72,6 @@
   /* جواب «نمی‌دانم» به یک پرسش روشن‌کننده تبدیل می‌شود */
   const clarify = r => r.src === 'نمی‌دانم' ? { ...r, text: say('unclear') } : r;
 
-  const api = { reply, clarify, state };
+  const api = { reply, clarify, state, forget: () => remember(null) };
   if (node) module.exports = api; else root.Natural = api;
 })(typeof window !== 'undefined' ? window : globalThis);

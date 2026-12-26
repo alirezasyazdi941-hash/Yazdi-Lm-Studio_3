@@ -103,7 +103,7 @@
   const RULE_CUE = /گرامر|قاعده|فرق|تفاوت|کی |چه وقت|کاربرد|grammar|difference|when|how to use|rule|tense|کدام|کدوم/;
   const rules = load => ({
     id: 'rules', title: 'قواعد زبان',
-    bid: a => RULE_CUE.test(a.text) && (a.flags.has('grammar') || /گذشته|حال|آینده|می ?شه|«را»| را |a و an|in on at|much|many/.test(a.text)) ? 0.75 : 0,
+    bid: a => RULE_CUE.test(a.text) && (a.flags.has('grammar') || /«را»|a و an|in on at|much|many|(کی|چه وقت|کجا) (باید )?(از )?را( |$)/.test(a.text) || (/فرق|تفاوت|قاعده|گرامر|کاربرد/.test(a.text) && /گذشته|حال|آینده| را /.test(a.text))) ? 0.75 : 0,
     async run(a) {
       const packs = await Promise.all([load('lang-fa.json'), load('lang-en.json')]);
       const words = ' ' + clean(a.raw) + ' ';

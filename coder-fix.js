@@ -1,6 +1,7 @@
 /* دیباگ و رفع خطا — فقط اصلاح‌های کم‌خطر خودکار است؛ بقیه هشدار داده می‌شود. کد اجرا نمی‌شود. */
 (function (root) {
-  const detect = c => /<\/?[a-z][^>]*>/i.test(c) && /<\/[a-z]+>|<!doctype/i.test(c) ? 'html'
+  const looksJSON = c => { const s = c.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, '""').replace(/\/\/.*|\/\*[\s\S]*?\*\//g, ''); return /^\s*[\[{]\s*([\[{"'\]}]|[\w$-]+\s*:|-?\d)/.test(s) && !/[;=()]|\b(const|let|var|function|return)\b/.test(s); };
+  const detect = c => looksJSON(c) ? 'json' : /<\/?[a-z][^>]*>/i.test(c) && /<\/[a-z]+>|<!doctype/i.test(c) ? 'html'
     : /^\s*(def |elif |from \w+ import|import \w+\s*$)|^\s*(if|for|while|class)\b[^({\n]*:\s*$|^\s*print\b/m.test(c) ? 'py'
       : /^\s*[.#@]?[\w-]+[^=(){}\n]*\{[^{}]*[\w-]+\s*:/m.test(c) && !/\b(const|let|var|function)\b|=>/.test(c) ? 'css' : 'js';
   const TYPOS = {
@@ -44,10 +45,86 @@
   }
   const line = (s, i) => s.slice(0, i).split('\n').length;
 
+  /* «}» جاافتاده در میانه‌ی فایل: پیش از اولین سطری که تورفتگی‌اش به سطرِ بازکننده برگشته */
+  function indentBraces(code, lang, notes) {
+    const mask = bare(code, lang).split('\n'), lines = code.split('\n');
+    // فقط وقتی آکولادها نامتوازن‌اند (کم یا زیاد)؛ یک «}» زیادی نباید کمبودِ جای دیگر را پنهان کند
+    let depth = 0, broken = false;
+    for (const c of mask.join('')) if (c === '{') depth++; else if (c === '}' && --depth < 0) broken = true;
+    if (!depth && !broken) return code;
+    const stack = [], out = [];
+    let added = 0;
+    lines.forEach((l, i) => {
+      const m = mask[i], t = m.trim(), indent = /^\s*/.exec(l)[0].length;
+      if (t) while (stack.length && indent <= stack.at(-1).indent && !(t.startsWith('}') && indent === stack.at(-1).indent)) {
+        const o = stack.pop();
+        let at = out.length; while (at && !out[at - 1].trim()) at--;
+        out.splice(at, 0, ' '.repeat(o.indent) + '}'); added++;
+      }
+      for (const c of m) if (c === '{') stack.push({ indent }); else if (c === '}') stack.pop();
+      out.push(l);
+    });
+    if (added) notes.push(`${added} «}» جاافتاده از روی تورفتگی گذاشته شد؛ جایش را بررسی کن`);
+    return out.join('\n');
+  }
+  /* سطرِ مستقلِ تمام‌شده با «;» یا «{» که ( یا [ باز دارد، همان‌جا بسته می‌شود */
+  function lineParens(code, notes) {
+    const mask = bare(code, 'js').split('\n');
+    return code.split('\n').map((l, i) => {
+      const m = mask[i].trimEnd(), tail = /\s*(;|\{)$/.exec(m);
+      if (!tail || (tail[1] === ';' && /^\s*for\b/.test(m))) return l;
+      const body = m.slice(0, tail.index), open = [];
+      for (const c of body) if (OPEN[c]) open.push(c); else if (c === ')' || c === ']' || c === '}') { if (!open.length) return l; open.pop(); }
+      if (!open.length || open.includes('{') || (tail[1] === '{' && /(=>|function[^)]*\)|[(\[,])\s*$/.test(body))) return l;
+      notes.push(`پرانتز/کروشه در خط ${i + 1} بسته شد`);
+      return l.slice(0, tail.index) + open.reverse().map(c => OPEN[c]).join('') + l.slice(tail.index);
+    }).join('\n');
+  }
+
+  /* JSON: توکن‌ها خوانده و با جداکننده‌ها و براکت‌های درست دوباره چیده می‌شوند */
+  function json(code, notes) {
+    try { JSON.parse(code); return code; } catch {}
+    const toks = code.match(/\/\/.*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[{}\[\],:]|[^\s{}\[\],:"']+|["']/g) || [];
+    const WORD = { True: 'true', False: 'false', None: 'null', undefined: 'null', NaN: 'null' };
+    const out = [], stack = [];
+    let state = 'value'; // value | key | colon | next
+    const top = () => stack.at(-1);
+    const close = () => { if (out.at(-1) === ',') out.pop(), notes.push('ویرگول اضافه حذف شد'); if (state === 'colon') out.push(':', 'null'); else if (out.at(-1) === ':') out.push('null'); out.push(stack.pop() === '{' ? '}' : ']'); state = 'next'; };
+    for (let t of toks) {
+      if (t.startsWith('//') || t.startsWith('/*')) { notes.push('توضیح (comment) حذف شد'); continue; }
+      if (t === '"' || t === "'") return fail();
+      if (t === ',') {
+        if (state === 'next') { out.push(','); state = top() === '{' ? 'key' : 'value'; } else notes.push('ویرگول اضافه حذف شد');
+        continue;
+      }
+      if (t === ':') { if (state === 'colon') { out.push(':'); state = 'value'; } continue; }
+      if (t === '}' || t === ']') {
+        const want = t === '}' ? '{' : '[';
+        if (!stack.includes(want)) { notes.push(`«${t}» اضافه حذف شد`); continue; }
+        while (top() !== want) close(), notes.push('براکت جاافتاده بسته شد');
+        close(); continue;
+      }
+      // در شیء منتظر کلید هستیم ولی «{» آمده: شیء قبلی بسته نشده
+      if ((t === '{' || t === '[') && top() === '{' && (state === 'key' || state === 'next') && stack.at(-2) === '[') { close(); out.push(','); state = 'value'; notes.push('«}» جاافتاده گذاشته شد'); }
+      if (state === 'next') { out.push(','); state = top() === '{' ? 'key' : 'value'; notes.push('ویرگول جاافتاده گذاشته شد'); }
+      if (t === '{' || t === '[') { out.push(t); stack.push(t); state = t === '{' ? 'key' : 'value'; continue; }
+      if (t[0] === "'") t = JSON.stringify(t.slice(1, -1).replace(/\\'/g, "'")), notes.push('تک‌نقل‌قول به " تبدیل شد');
+      else if (Object.hasOwn(WORD, t)) notes.push(`${t} ← ${WORD[t]}`), t = WORD[t];
+      if (state === 'key') { if (t[0] !== '"') t = JSON.stringify(t), notes.push('کلید بی‌نقل‌قول اصلاح شد'); out.push(t); state = 'colon'; continue; }
+      if (state === 'colon') { out.push(':'); notes.push('«:» جاافتاده گذاشته شد'); }
+      out.push(t); state = 'next';
+    }
+    while (stack.length) close(), notes.push('براکت پایانی بسته شد');
+    try { return JSON.stringify(JSON.parse(out.join('')), null, 2); } catch { return fail(); }
+    function fail() { notes.length = 0; notes.push('JSON خراب است و اصلاح مطمئنی برایش نداشتم؛ دست نزدم'); return code; }
+  }
+
   const parses = js => { try { new Function(js); return true; } catch { return false; } };
   function script(js, notes) {
     if (parses(js)) { const n = [], t = typos(js, 'js', n); if (parses(t)) { notes.push(...n); return t; } return js; }
     if (/^\s*(import|export)\b|\bawait\b/m.test(js)) return js;
+    const k = [], kept = brackets(indentBraces(lineParens(typos(js, 'js', k), k), 'js', k), 'js', k);
+    if (parses(kept)) { notes.push(...k); return kept; }
     const n = [], out = brackets(typos(js, 'js', n), 'js', n);
     if (parses(out)) { notes.push(...n); return out; }
     const m = [], typed = typos(js, 'js', m), mask = bare(typed, 'js'), stack = [], add = [];
@@ -80,7 +157,7 @@
   }
   function css(code, notes) {
     let out = code.replace(/([\w-]+[ \t]*:[ \t]*[^;{}\n:]+?)([ \t]*)\n(?=[ \t]*([\w-]+[ \t]*:|\}))/g, (m, d) => (notes.push('«;» جاافتاده اضافه شد: ' + d.trim()), d + ';\n'));
-    return brackets(out, 'js', notes);
+    return brackets(indentBraces(out, 'js', notes), 'js', notes);
   }
   function html(code, notes) {
     const VOID = /^(br|hr|img|input|meta|link|source|area|base|col|embed|wbr|!doctype)$/i, OPTIONAL = /^(li|p|td|tr|th|option|thead|tbody)$/i;
@@ -105,9 +182,11 @@
 
   function fix(code, lang = detect(code)) {
     const notes = [], warnings = [];
-    let out = code.replace(/\r\n?/g, '\n').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+    let out = code.replace(/\r\n?/g, '\n');
+    const valid = lang === 'json' && (() => { try { JSON.parse(out); return true; } catch { return false; } })();
+    if (!valid) out = out.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
     if (out !== code.replace(/\r\n?/g, '\n')) notes.push('نقل‌قول‌های تایپوگرافی به ساده تبدیل شدند');
-    out = lang === 'py' ? python(out, notes) : lang === 'css' ? css(out, notes) : lang === 'html' ? html(out, notes) : script(out, notes);
+    out = lang === 'json' ? json(out, notes) : lang === 'py' ? python(out, notes) : lang === 'css' ? css(out, notes) : lang === 'html' ? html(out, notes) : script(out, notes);
     if (lang === 'js') {
       const m = bare(out, 'js');
       if (!/^\s*(import|export)\b/m.test(m)) try { new Function(out); } catch (e) { if (!/await|unsafe-eval|Content Security/.test(e.message)) warnings.push('هنوز خطای نحوی دارد: ' + e.message); }

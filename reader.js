@@ -63,6 +63,7 @@
       if (raw.startsWith('\u0001')) flush();
       const l = raw.replace(/\u0001/g, '').trim(), k = key(l);
       if (!l || running(k) || /^[\s\d۰-۹\-–|]+$/.test(l)) continue;
+      if (/(\.{4,}|…{2,}|(\. ){4,}).*[\d۰-۹]+\s*$/.test(l)) continue; // سطر فهرست
       if (isHeading(l)) {
         flush(); head = l; refs = /^(\d[\d.]* )?(منابع|مراجع|references)/.test(norm(l));
         if (!refs && !heads.some(h => norm(h.text) === norm(l))) heads.push({ text: l, page: p.n });
@@ -147,6 +148,7 @@
     return picked.length ? { text: picked.map(s => '• ' + cite(s, paged)).join('\n'), used: picked, cover: hits[0].cover, lex: used.slice(0, 6) } : null;
   }
 
+  const mind = () => (root.DocMind || require('./discourse.js')).use({ norm, tokens, fa });
   const REF = /(این|همین) (متن|فایل|کتاب|مقاله|جزوه|سند|پی ?دی ?اف|pdf)|(متن|فایل|کتاب|مقاله|جزوه) (بالا|قبلی)|(^| )(در|طبق|از روی|بر اساس) (این )?(متن|فایل|کتاب|مقاله|جزوه)( |$)|^از (فایل|کتاب) ?:/;
   const DOC = '(?: (?:این|همین))?(?: (?:کل|تمام))?(?: (?:متن|فایل|کتاب|مقاله|جزوه|سند|پی ?دی ?اف|pdf))?(?: (?:را|رو))?';
   const END = '(?: (?:کن|کنید|بده|بگو|بنویس|بگین|می خوام|میخوام))?(?: لطفا)?$';
@@ -154,6 +156,8 @@
   function intent(q) {
     let s = norm(q).replace(/[؟?!.]/g, '').replace(/^لطفا /, '').trim();
     let m, parts;
+    const deep = mind().intent(s);
+    if (deep) return deep;
     const lv = /^(?:خلاصه|چکیده)(?: ی)? سطح ([1-5])(?: کن| بده)?$/.exec(s);
     if (lv) return { kind: 'summary', level: +lv[1] };
     if (/خلاصه|چکیده|جمع ?بندی/.test(s)) {
@@ -276,6 +280,7 @@
       const source = `📌 منبع: ${src.book ? `کتاب ${fa(src.book)} ` : ''}«${src.name}»` + (paged ? ` — ${fa(src.total)} صفحه؛ جمله‌ها از صفحه‌های: ${at.map(fa).join('، ')}` : '');
       return reply(`${title} «${src.name}»:\n\n${r.text}\n\n${source}${note}${partial}`, { pages: paged ? at.slice(0, 4) : undefined, book: src.book, reader: { book: src.book, parts: r.parts } });
     };
+    if (it.kind === 'mind') return reply(`«${src.name}»\n\n${mind().report(doc, q, it.op, { pages, name: src.name, paged })}${partial}`);
     if (it.kind === 'outline') {
       if (!doc.heads.length) return reply('سرفصل مشخصی در متن تشخیص ندادم. بنویس: خلاصه کتاب' + partial);
       return reply(`سرفصل‌های «${src.name}»:\n\n` + doc.heads.slice(0, 60).map(h => '• ' + h.text + (paged ? ` — ص ${fa(h.page)}` : '')).join('\n') + partial);
@@ -295,8 +300,9 @@
     }
     if (it.kind === 'topic') { const r = topic(doc, paged); return done('موضوع', r.text ? r : summary(doc, paged)); }
     if (it.kind === 'points') { const used = top(doc.sents, weights(doc.sents), 10); return done('نکته‌های مهم', { used, text: used.map(s => '• ' + cite(s, paged)).join('\n') }); }
-    const r = ask(doc, q.replace(/^\s*از (فایل|کتاب)\s*:/, ''), paged);
-    if (r) { const out = done('از متن', r); if (r.lex.length) out.steps.push('واژه‌نامه: تطبیق با ' + r.lex.join('، ')); return out; }
+    const asked = mind().followUp(q.replace(/^\s*از (فایل|کتاب)\s*:/, ''), src.name);
+    const r = ask(doc, asked, paged);
+    if (r) { const out = done('از متن', r); out.text += mind().monitor(doc, asked, r, src.name, paged); if (r.lex.length) out.steps.push('واژه‌نامه: تطبیق با ' + r.lex.join('، ')); return out; }
     return reply(`جواب این سؤال را در «${src.name}» پیدا نکردم و حدس نمی‌زنم.${partial}\nبا واژه‌های خود متن بپرس، یا برای اینترنت بنویس: وب: ${q}`);
   }
 
@@ -341,7 +347,7 @@
     async handle(q) {
       const it = intent(q), src = it && await current();
       /* درخواست فایل هرگز به برنامه‌ریز نمی‌رود؛ اگر فایلی نیست صریح بگو */
-      if (!src) return it && ['summary', 'points', 'topic'].includes(it.kind) ? { text: 'فایلی در دسترس ندارم. آن را با دکمه‌ی 📎 دوباره پیوست کن.', src: 'خواننده', steps: ['دستیار خواننده: بدون فایل'] } : null;
+      if (!src) return it && ['summary', 'points', 'topic', 'mind'].includes(it.kind) ? { text: 'فایلی در دسترس ندارم. آن را با دکمه‌ی 📎 دوباره پیوست کن.', src: 'خواننده', steps: ['دستیار خواننده: بدون فایل'] } : null;
       await lexicon();
       /* چهارگزینه‌ای بدون خط محاسباتی هم به EXAM می‌رسد */
       const r = answer(src, q, it), all = src.pages.map(p => p.text).join('\n');
@@ -352,8 +358,8 @@
       const src = focus && /[؟?]|چیست|چیه|چگونه|چطور|چرا|کدام|توضیح|تعریف/.test(q) && await current();
       if (!src?.pages.length) return null;
       await lexicon();
-      const r = ask(parse(src.pages), q, src.paged, .6);
-      return r ? finish(answer(src, q, { kind: 'ask' })) : null;
+      const asked = mind().followUp(q, src.name), r = ask(parse(src.pages), asked, src.paged, .6);
+      return r ? finish(answer(src, asked, { kind: 'ask' })) : null;
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

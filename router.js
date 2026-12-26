@@ -51,12 +51,18 @@
 
   const CUE = /چند|چقدر|باقی|مضرب|مقسوم|ماتریس|دترمینان|وارون|معکوس|رتبه|رنک|تجزیه|عوامل|اول/;
   function command(q) {
-    const t = norm(q), M = /\[\[.*\]\]/.exec(t), n = (M ? '' : t).match(/\d+/g) || [];
+    const t = norm(q); if (/ضربدر|ضرب در|به علاوه|بعلاوه|منهای|تقسیم بر|[×÷]/.test(t)) return null;
+    const M = /\[\[.*\]\]/.exec(t), n = (M ? '' : t).match(/\d+/g) || [];
+    if (!M && /\d\s*[-+*\/^×÷]\s*\(?\s*\d|\)\s*[-+*\/^×÷]/.test(t)) return null;
     if (!CUE.test(t) || /(است|بود)\.? .*آیا/.test(t)) return null;
     const { label, margin } = model(t);
     if (margin < 1) return null;
     if (M) return { det: 'دترمینان ', inv: 'وارون ', rank: 'رتبه ' }[label] ? { det: 'دترمینان ', inv: 'وارون ', rank: 'رتبه ' }[label] + M[0] : null;
     if (n.length === 2) {
+      /* دسته‌بند آماری به‌تنهایی کافی نیست: واژه‌ی خودِ عمل هم باید در متن باشد */
+      const pick = /انتخاب|حالت|راه|طریق|گروه|تیم|کمیته|ترکیب|جایگشت|ترتیب|چید|رتبه/;
+      const need = { comb: pick, perm: pick, gcd: /مقسوم|ب ?م ?م|بزرگ ?ترین|شمارد/, lcm: /مضرب|ک ?م ?م|بخش ?پذیر|کم ?ترین|کوچک ?ترین/, mod: /باقی|پیمانه|تقسیم|mod/ };
+      if (need[label] && !need[label].test(t)) return null;
       const [a, b] = n.map(Number), hi = Math.max(a, b), lo = Math.min(a, b);
       return { comb: `ترکیب ${hi} از ${lo}`, perm: `جایگشت ${hi} از ${lo}`, gcd: `ب م م ${a} ${b}`, lcm: `ک م م ${a} ${b}`, mod: `${a} به پیمانه ${b}` }[label] || null;
     }
@@ -285,6 +291,16 @@ export class ProvenanceMathPipeline {
   // ۳) ارزیابی پشتیبانی شواهد و اثبات با استناد به منبع
   verifyClaim(claim, relations) {
     const tokens = s => new Set(this.cleanText(s).toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(w => w.length > 1));
+    // معادله فقط با تطبیق دقیق تأیید می‌شود؛ هم‌پوشانی واژه‌ها «+1» و «+5» را یکی می‌گیرد
+    if (claim.includes('=')) {
+      const flat = s => this.cleanText(s).replace(/\\s+/g, '').toLowerCase();
+      const eq = flat(claim).replace(/[.؟!]+$/, '');
+      const hit = relations.find(r => {
+        const t = flat(r.text), i = t.indexOf(eq);
+        return i >= 0 && !/[a-z\\p{N}=+*\\/^-]$/u.test(t.slice(0, i)) && !/^([a-z\\p{N}+*\\/^-]|\\.\\p{N})/u.test(t.slice(i + eq.length));
+      });
+      return { status: hit ? 'supported' : 'unsupported', score: hit ? 1 : 0, evidence: hit || null };
+    }
     const q = [...tokens(claim)];
     if (!q.length) return { status: 'unsupported', score: 0, evidence: null };
     let best = null;

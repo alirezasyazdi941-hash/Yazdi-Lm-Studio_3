@@ -1,0 +1,10 @@
+const assert = require('assert'), F = require('./freechat.js'), T = require('./router.js');
+const has = (q, re) => assert(re.test(F.handle(q)?.text || ''), q);
+has('امروز خیلی خسته و بی‌حوصله‌ام', /متأسفم/);
+has('دیروزِ جمعه چه روزی بود؟', /پنج شنبه/);
+has('فردای پنج‌شنبه چه روزیه؟', /جمعه/);
+has('علی ۵ سیب داشت، ۲ تا خورد و ۴ تا خرید. چند سیب دارد؟', /۷/);
+has('اگر باران ببارد زمین خیس می‌شود. زمین خیس است. آیا باران باریده؟', /قطعی نیست/);
+assert.strictEqual(F.handle('اگر باران ببارد زمین خیس می‌شود. باران می‌بارد. آیا زمین خیس است؟'), null);
+assert.strictEqual(T.command('۱۷ ضربدر ۲۴ چند میشه؟'), null);
+console.log('freechat: OK');

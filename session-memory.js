@@ -51,7 +51,8 @@
   /** messages شامل پیام جاری است؛ null یعنی سؤال درباره‌ی حافظه نیست */
   function handle(raw, messages) {
     const past = episodes(messages.at(-1)?.me ? messages.slice(0, -1) : messages);
-    const s = norm(raw).replace(/[؟?!.]+$/, '').trim();
+    const ORD = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم'];
+    const s = norm(raw).replace(/[؟?!.]+$/, '').trim().replace(/(پیام|سوال|سؤال) (دوم|سوم|چهارم|پنجم|ششم|هفتم|هشتم|نهم|دهم)(?= |$)/, (x, a, o) => a + ' ' + (ORD.indexOf(o) + 1));
     const reply = text => ({ text, src: 'حافظه گفتگو', steps: [`حافظه‌ی رویدادی: ${fa(past.length)} پیام`] });
     const show = e => `▪️ پیام ${fa(e.n)}: ${clip(e.q, 200)}\nجواب: ${clip(e.a, 500) || '—'}`;
     let m;

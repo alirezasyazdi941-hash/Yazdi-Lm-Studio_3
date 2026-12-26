@@ -7,7 +7,7 @@
   const PREP = new Set('از به با در برای بر بدون تا'.split(' '));
   const LINK = /^(است|هست|هستند|هستم|هستی|هستیم|هستید|بود|بودم|بودی|بودیم|بودید|بودند|نیست|نیستم|نیستی|نیستیم|نیستید|نیستند|نبود|نبودند|شد|شدند|می‌شود|می‌شوند|باشد|باشند)$/;
   const LIGHT = /^(ن?می‌?)?ن?(کرد|کن|داد|ده|زد|زن|شد|شو|گرفت|گیر|کشید|کش|خورد|خور|داشت|دار)(م|ی|د|یم|ید|ند)?$/;
-  const PARTNER = new Set('کار بازی فکر صحبت تلاش شروع تمام حل ثبت انجام بررسی استفاده انتخاب محاسبه حرف گوش نشان یاد ادامه توقف پیدا درست آماده اجرا ذخیره حذف تغییر'.split(' '));
+  const PARTNER = new Set('تماشا پخش کار بازی فکر صحبت تلاش شروع تمام حل ثبت انجام بررسی استفاده انتخاب محاسبه حرف گوش نشان یاد ادامه توقف پیدا درست آماده اجرا ذخیره حذف تغییر'.split(' '));
   const PERSON = { 'م': 'من (اول‌شخص مفرد)', 'ی': 'تو (دوم‌شخص مفرد)', '': 'او (سوم‌شخص مفرد)', 'د': 'او (سوم‌شخص مفرد)', 'یم': 'ما (اول‌شخص جمع)', 'ید': 'شما (دوم‌شخص جمع)', 'ند': 'آنها (سوم‌شخص جمع)' };
   const PRON = { 'من': 'م', 'تو': 'ی', 'ما': 'یم', 'شما': 'ید', 'آنها': 'ند', 'انها': 'ند', 'ایشان': 'ند' };
 
@@ -20,47 +20,63 @@
     return (/(یم|ید|ند|م|ی|د)$/.exec(stem) || [''])[0];
   }
   const join = a => a.map(t => t.text).join(' ');
+  const V = node ? require('./fa-verb.js') : root.FaVerb;
+  const ADV = new Set('امروز دیروز فردا امشب دیشب هرگز همیشه شاید حتماً گاهی هنوز اکنون الان زود دیر'.split(' '));
+  const TRANS = new Set('خوردن دیدن گفتن خواندن نوشتن خریدن ساختن بردن آوردن دانستن خواستن بستن پرسیدن شنیدن فروختن آموختن پختن شستن کاشتن'.split(' '));
+  const PRONS = ['من', 'تو', 'او', 'ما', 'شما', 'آنها'];
+  const NAMES = ['من (اول‌شخص مفرد)', 'تو (دوم‌شخص مفرد)', 'او (سوم‌شخص مفرد)', 'ما (اول‌شخص جمع)', 'شما (دوم‌شخص جمع)', 'آنها (سوم‌شخص جمع)'];
   function clause(text) {
     const toks = Tok.tokenize(text).filter(t => t.type !== 'نشانه'); if (!toks.length) return null;
-    const out = [], last = toks[toks.length - 1];
-    let verb = null, body = toks;
-    if (LINK.test(last.text) || last.pos === 'فعل' || last.pos.startsWith('فعل ربطی')) {
-      verb = [last]; body = toks.slice(0, -1);
-      const prev = body[body.length - 1];
-      if (prev && !LINK.test(last.text) && LIGHT.test(last.text) && PARTNER.has(prev.text)) verb.unshift(body.pop());
-    }
-    const link = verb && LINK.test(last.text);
-    const phrases = [], ra = body.findIndex(t => t.text === 'را');
-    let rest = [], prep = null;
-    const flush = () => { if (prep) phrases.push(prep); prep = null; };
-    body.forEach((t, i) => {
-      if (i === ra) { flush(); return; }
-      if (PREP.has(t.text)) { flush(); prep = [t]; }
-      else if (prep && !(prep.length >= 3 || (ra > i && prep.length >= 2))) prep.push(t);
-      else { flush(); rest.push({ t, i }); }
+    const words = toks.map(t => t.text), out = [];
+    const v = V.find(words);
+    let body = v ? words.slice(0, -v.len) : words.slice(), verb = v ? v.text : '';
+    let link = null;
+    const last = body[body.length - 1] || '';
+    if (!v && LINK.test(words.at(-1))) {
+      link = words.at(-1); body = words.slice(0, -1); verb = link;
+    } else if (v && (v.lemma === 'شدن') && !v.passive && !PARTNER.has(last) && last !== 'قبول') link = v.text;
+    /* فعل مرکب و مستمر */
+    let compound = false, progressive = false;
+    if (v && !v.passive && /^(کردن|زدن|دادن|شدن|گرفتن|کشیدن|خوردن|داشتن)$/.test(v.lemma) && (PARTNER.has(last) || last === 'قبول')) { verb = body.pop() + ' ' + verb; compound = true; }
+    const d = body.findIndex(w => /^دار(م|ی|د|یم|ید|ند)$|^داشت(م|ی|یم|ید|ند)?$/.test(w));
+    if (v && d >= 0 && /^ن?می/.test(v.text)) { verb = body.splice(d, 1)[0] + ' … ' + verb; progressive = true; }
+    body = body.reduce((a, w) => (/^(بسیار|خیلی)$/.test(a.at(-1)) ? a.push(a.pop() + ' ' + w) : a.push(w), a), []);
+    const adv = body.filter(w => ADV.has(w)); body = body.filter(w => !ADV.has(w));
+    const ra = body.indexOf('را'), phrases = [], rest = [];
+    let prep = null;
+    body.forEach((w, i) => {
+      if (i === ra) { prep = null; return; }
+      if (PREP.has(w) && body[i + 1] !== 'را') phrases.push(prep = [w]);
+      else if (prep && prep.length < 2 && !(ra > i)) prep.push(w);
+      else { prep = null; rest.push({ w, i }); }
     });
-    flush();
-    let subject = [], object = [], other = [];
-    const words = rest.map(x => x.t);
+    const person = v ? v.person : link ? { 'م': 0, 'ی': 1, 'یم': 3, 'ید': 4, 'ند': 5 }[(/(یم|ید|ند|م|ی)$/.exec(link) || [''])[0]] ?? 2 : null;
+    let list = rest.map(x => x.w), subject = [], object = [], other = [];
+    const third = person === 2 || person === 5, own = PRONS.includes(list[0]) && v?.tense !== 'امر';
     if (ra >= 0) {
-      const before = rest.filter(x => x.i < ra).map(x => x.t);
-      // نهاد: ضمیر یا نخستین واژه، وقتی پیش از «را» بیش از یک گروه هست
-      if (before.length > 1) subject = [before.shift()];
-      object = before; other = rest.filter(x => x.i > ra).map(x => x.t);
+      const before = rest.filter(x => x.i < ra).map(x => x.w);
+      if (before.length > 1 && (third || own)) subject = [before.shift()];
+      object = before; other = rest.filter(x => x.i > ra).map(x => x.w);
     } else if (link) {
-      if (words.length > 1) { subject = words.slice(0, -1); other = words.slice(-1); } else other = words;
-    } else { subject = words.slice(0, 1); other = words.slice(1); }
-    if (subject.length) out.push('نهاد (فاعل): ' + join(subject));
-    if (object.length) out.push('مفعول: ' + join(object) + ' + را');
-    for (const p of phrases) out.push((/^(در|تا)$/.test(p[0].text) ? 'متمم/قید: ' : 'متمم: ') + join(p));
-    if (other.length) out.push((link ? 'مسند: ' : 'قید/سایر: ') + join(other));
+      if (list.length > 1) { subject = list.slice(0, -1); other = list.slice(-1); } else other = list;
+    } else {
+      const trans = v && TRANS.has(v.lemma) && !v.passive && !compound;
+      if (own) subject = [list.shift()];
+      else if (third && list.length) subject = trans ? (list.length > 1 ? [list.shift()] : []) : list.splice(0);
+      if (trans) object = list; else other = list;
+    }
+    if (subject.length) out.push('نهاد (فاعل): ' + subject.join(' '));
+    if (object.length) out.push('مفعول: ' + object.join(' ') + (ra >= 0 ? ' + را' : ''));
+    for (const p of phrases) out.push((/^(در|تا)$/.test(p[0]) ? 'متمم/قید: ' : 'متمم: ') + p.join(' '));
+    if (adv.length) out.push('قید: ' + adv.join('، '));
+    if (other.length) out.push((link ? 'مسند: ' : 'قید/سایر: ') + other.join(' '));
     if (verb) {
-      const v = verb[verb.length - 1], e = ending(v);
-      const tense = v.feats.includes('گذشته') || /^ن?(بود|شد)/.test(v.text) ? (v.feats.includes('استمراری') ? 'گذشتهٔ استمراری' : 'گذشته') : v.feats.includes('التزامی') ? 'مضارع التزامی' : 'حال';
-      out.push(`فعل${link ? ' ربطی' : verb.length > 1 ? ' مرکب' : ''}: ${join(verb)} — ${tense}، ${v.feats.includes('منفی') || /^(نیست|نبود)/.test(v.text) ? 'منفی' : 'مثبت'}، ${PERSON[e]}`);
-      if (!subject.length) out.push('نهاد جدا نیامده؛ از شناسهٔ فعل: ' + PERSON[e].split(' ')[0]);
+      const tense = v ? v.tense + (progressive ? '، مستمر' : '') : /^ن?(بود|شد)/.test(link) ? 'گذشته' : 'حال';
+      const neg = v ? v.neg : /^(نیست|نبود|نشد|نمی)/.test(link);
+      out.push(`فعل${link ? ' ربطی' : v?.passive ? ' مجهول' : compound ? ' مرکب' : ''}: ${verb} — ${tense}، ${neg ? 'منفی' : 'مثبت'}، ${NAMES[person]}`);
+      if (!subject.length && !v?.passive) out.push('نهاد جدا نیامده؛ از شناسهٔ فعل: ' + NAMES[person].split(' ')[0]);
     } else out.push('فعلی تشخیص داده نشد');
-    return { lines: out, subject, verb };
+    return { lines: out, subject, person };
   }
   const sentences = s => T.clean(s).split(/[.!؟?؛\n]+/).map(x => x.trim()).filter(Boolean);
   const analyze = text => sentences(text).map(s => { const c = clause(s); return c ? `**${s}**\n${c.lines.join('\n')}` : ''; }).filter(Boolean).join('\n\n');
@@ -75,15 +91,21 @@
     s = step(s, s.replace(/([،؛؟!])(?=[\u0621-\u06CC])/g, '$1 ').replace(/([\u0621-\u06CC])\.(?=[\u0621-\u06CC])/g, '$1. '), 'فاصله پس از نشانه');
     s = step(s, s.replace(/([\u0621-\u06CC])\?/g, '$1؟').replace(/([\u0621-\u06CC]),/g, '$1،').replace(/([\u0621-\u06CC]);/g, '$1؛'), 'نشانه‌های فارسی');
     s = step(s, s.replace(/[ \t]{2,}/g, ' '), 'فاصلهٔ تکراری');
+    for (const [bad, good] of [['حتمن', 'حتماً'], ['لطفن', 'لطفاً'], ['اصلن', 'اصلاً'], ['واقعن', 'واقعاً'], ['راجب', 'راجع به'], ['ترجیه', 'ترجیح'], ['خاهش', 'خواهش']])
+      s = step(s, s.replace(new RegExp(`(^|\\s)${bad}(?=$|[\\s.،!؟])`, 'g'), '$1' + good), 'غلط املایی: ' + bad);
+    s = step(s, s.replace(/([\u0621-\u06CC]ه) ی(?= )/g, '$1ٔ'), 'کسره‌ی اضافه پس از «ه»');
     const warnings = [];
     for (const sen of sentences(s)) {
-      const c = clause(sen); if (!c?.verb || !c.subject.length) continue;
-      const want = PRON[c.subject[0].text], got = ending(c.verb[c.verb.length - 1]);
-      if (c.subject.length === 1 && want && got !== want) warnings.push(`در «${sen}» نهاد «${c.subject[0].text}» است؛ شناسهٔ فعل باید «${want}» باشد.`);
+      const c = clause(sen); if (c?.person == null || !c.subject.length) continue;
+      const want = PRON[c.subject[0]];
+      if (c.subject.length === 1 && want && c.person !== ['م', 'ی', '', 'یم', 'ید', 'ند'].indexOf(want)) warnings.push(`در «${sen}» نهاد «${c.subject[0]}» است؛ شناسهٔ فعل باید «${want}» باشد.`);
     }
     return { text: s, changes, warnings };
   }
   function solve(q) {
+    const para = (node ? require('./fa-para.js') : root.FaPara)?.solve(q); if (para) return para;
+    const nat = /^\s*(نقش(?:\s?[‌ ]?کلمه[‌ ]?های)?|تجزیه|ویرایش)\s+(?:این )?جمله[‌ ]?(?:ی )?«(.+?)»/.exec(q);
+    if (nat) q = (nat[1] === 'ویرایش' ? 'ویرایش: ' : 'دستور: ') + nat[2];
     const m = /^\s*(دستور|دستور زبان|نقش|تجزیه|ویرایش)\s*:\s*([\s\S]+)$/.exec(q); if (!m) return null;
     if (m[1] !== 'ویرایش') return { text: analyze(m[2]) || 'جمله‌ای پیدا نشد.', src: 'دستور زبان', steps: ['جداکردن جمله‌ها', 'تشخیص فعل از پایان جمله', 'نقش گروه‌ها با حرف اضافه و «را»', 'قاعده‌محور است؛ در جملهٔ پیچیده ممکن است خطا کند'] };
     const r = edit(m[2].trim());

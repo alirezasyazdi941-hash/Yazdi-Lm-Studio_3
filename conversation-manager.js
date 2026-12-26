@@ -58,6 +58,7 @@
         dl: reply.dl,
         reader: reply.reader,
         art: reply.art,
+        links: reply.links,
         confidence: reply.confidence,
         calibration: reply.calibration,
         evidence: reply.evidence,

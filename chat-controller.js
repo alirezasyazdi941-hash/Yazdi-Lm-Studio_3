@@ -29,13 +29,16 @@
       view.clearHero();
       const { msg: u, resolved, followed } = conversation.addUser(text);
       view.bubble(u);
-      const q = followed ? resolved : text;
+      let q = followed ? resolved : text;
       try {
         const danger = root.Safety?.check(u.text);
         if (danger) { publish(danger, u.text); return; }
         const natural = typeof Natural !== 'undefined' && Natural.reply(u.text);
         if (natural) { publish(natural, u.text); root.dispatchEvent?.(new CustomEvent('aylm-reply', { detail: natural.text })); return; }
         const src = await sources();
+        const f = !followed && typeof Modes !== 'undefined' ? Modes.focus(q) : { text: q };
+        const said = f.text === q ? u.text : f.text;
+        q = f.text;
         const run = async (part, raw) => {
           const ctx = { q: part, raw, ...src };
           for (const step of steps) {
@@ -48,7 +51,7 @@
         const parts = M ? M.split(q) : [q];
         const results = [];
         for (const part of parts) {
-          let r = await run(part, parts.length > 1 ? part : u.text);
+          let r = await run(part, parts.length > 1 ? part : said);
           if (M && r.done.src === 'نمی‌دانم' && M.isQuestion(part)) {
             const w = await run('عمیق: ' + part, 'عمیق: ' + part);
             if (w.done.links?.length) { w.done.steps = ['حالت خودکار: اینترنت', ...(w.done.steps || [])]; r = w; }
@@ -57,6 +60,7 @@
         }
         let done = results.length > 1 ? M.join(results.map(r => r.done)) : results[0].done;
         if (typeof Natural !== 'undefined') done = Natural.clarify(done);
+        if (f.hello && !/^سلام/.test(done.text)) done = { ...done, text: 'سلام 👋 ' + done.text };
         publish(typeof Tone === 'undefined' || done.src === 'اینترنت' ? done : Tone.apply(done, u.text), u.text);
         root.dispatchEvent?.(new CustomEvent('aylm-reply', { detail: done.text }));
         results.forEach(r => r.out?.art && openArt(r.out.reply.art));

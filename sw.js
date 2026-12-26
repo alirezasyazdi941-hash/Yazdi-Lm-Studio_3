@@ -1,5 +1,5 @@
 /* Alireza Yazdi LM — کار آفلاین. بعد از هر تغییر، VERSION را یک عدد بالا ببر. */
-const VERSION = 'aylm-v28.0';
+const VERSION = 'aylm-v38.0';
 const FILES = [
  "./",
  "agent-executor.js",
@@ -36,6 +36,13 @@ const FILES = [
  "chat-view.js",
  "chat-book.js",
  "reader.js",
+ "discourse.js",
+ "freechat.js",
+ "fa-verb.js",
+ "fa-para.js",
+ "para-read.js",
+ "fa-syntax.js",
+ "fa-calc.js",
  "file-intent.js", "focus.js", "anatomy.js", "cortex.js",
  "condense.js", "ocr-switch.js", "safety.js", "advisor.js", "study.js", "anatomy.html", "brain-map.js",
  "storage.js",
@@ -50,6 +57,9 @@ const FILES = [
  "chat-chips.js",
  "chat-settings.js",
  "coder-fix.js",
+ "code-kit.js",
+ "fastmem.js",
+ "router-hub.js",
  "coder-lib.js",
  "coder-projects.js",
  "coder-site.js",

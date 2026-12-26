@@ -6,7 +6,7 @@
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports;
   const sites = () => node ? require('./coder-site.js') : root.CoderSite, lib = () => node ? require('./coder-lib.js') : root.CoderLib;
-  const projects = () => node ? require('./coder-projects.js') : root.CoderProjects, fixer = () => node ? require('./coder-fix.js') : root.CoderFix;
+  const projects = () => node ? require('./coder-projects.js') : root.CoderProjects, kit = () => node ? require('./code-kit.js') : root.CodeKit, fixer = () => node ? require('./coder-fix.js') : root.CoderFix;
   const FIX = /^\s*(رفع[\s‌]*خطا|دیباگ|فیکس|اصلاح کد|debug|fix)\s*(کن)?\s*:/i;
   /* سایت ساخته‌شده به سه فایل خوانا شکسته می‌شود */
   const split = art => {
@@ -23,6 +23,7 @@
     if (FIX.test(q)) return 'fix';
     if (/^\s*کد\s*:/.test(q)) return 'code';
     if (/^\s*(ابزار|یاد|چطور|چگونه|وب:|بخوان:)/.test(q) || !ASK.test(q)) return null;
+    if (!SITE.test(q) && kit()?.find(q)) return 'code';
     const project = projects().find(q);
     if (project && (!SITE.test(q) || /Angular|Vite|WebGL|WebAssembly|پایتون/.test(project.group))) return 'code';
     if (SITE.test(q)) return 'site';
@@ -66,12 +67,15 @@
       return { text: out, steps: ['تشخیص زبان: ' + r.lang, 'اصلاح نحوی و غلط تایپی', 'بررسی دوباره، بدون اجرای کد'], src: 'کدنویسی', art: { title: 'کد اصلاح‌شده', lang: r.lang, code: r.code } };
     }
     if (k === 'site') { const r = sites().build(q); return { ...r, art: split(r.art), src: 'کدنویسی' }; }
+    const K = kit(), lang = K?.langOf(q), snippet = !(projects().find(q) && !/الگوریتم|مرتب|جستجو|دایکسترا|فیبوناچی|bfs/i.test(q)) && K?.find(q);
+    if (snippet) return { text: `**${snippet.name}** (${K.LABEL[snippet.lang]}) آماده است.${snippet.lang === 'pytorch' ? '\nبرای اجرا به پایتون و PyTorch روی دستگاه خودت نیاز دارد.' : ''}`, steps: ['کتابخانهٔ کد: ' + K.LABEL[snippet.lang]], src: 'کدنویسی', art: { title: snippet.name, lang: snippet.lang === 'pytorch' ? 'py' : snippet.lang, code: snippet.code } };
+    if (lang && lang !== 'js' && !projects().find(q)) return { text: `در ${K.LABEL[lang]} این‌ها را دارم: ${K.list(lang).join('، ')}`, steps: ['کتابخانهٔ کد'], src: 'کدنویسی' };
     const wantAlgo = /الگوریتم|تابع تعلق|مرتب|جستجو|دایکسترا|pso|ژنتیک|فیبوناچی|bfs|اعداد اول/i.test(q);
     const project = !wantAlgo && projects().find(q);
     if (project) return { text: `**${project.group}: ${project.name}** — ${project.files.length} فایل.\n${project.note || ''}`, steps: ['تشخیص زبان و نوع', 'ساخت از قالب ماژولار'], src: 'کدنویسی', art: { title: project.group + ' — ' + project.name, lang: project.files[0].lang, files: project.files } };
     const found = lib().find(q);
     if (!found) return { text: 'این مورد را در قالب‌ها ندارم. موجودها:\n' + projects().list() + '\n**الگوریتم‌ها:** ' + lib().names().join('، '), steps: ['جستجو در کتابخانهٔ کد'], src: 'کدنویسی' };
-    return { text: `**${found.name}** (${found.lang === 'py' ? 'پایتون' : 'جاوااسکریپت'}) آماده است.\n${found.note}`, steps: ['کتابخانهٔ کد آمادهٔ آزموده'], src: 'کدنویسی', art: { title: found.name, lang: found.lang, code: found.code } };
+    return { text: `**${found.name}** (${found.lang === 'py' ? 'پایتون' : 'جاوااسکریپت'}) آماده است.\n${found.note}${found.lang === 'py' && /جاوا[\s\u200c]*اسکریپت|javascript|\bjs\b/i.test(q) ? '\nنسخه‌ی جاوااسکریپت این الگوریتم را ندارم؛ کد زیر پایتون است.' : ''}`, steps: ['کتابخانهٔ کد آمادهٔ آزموده'], src: 'کدنویسی', art: { title: found.name, lang: found.lang, code: found.code } };
   }
   const api = { solve, kind, check };
   if (node) module.exports = api; else root.CODER = api;

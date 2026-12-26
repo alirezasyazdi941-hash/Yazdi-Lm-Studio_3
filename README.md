@@ -32,7 +32,7 @@
 | شبکه‌ی پیشانی–آهیانه | غالباً چپ | منطق و اثبات | `reason` `fa-logic` `fa-parse` `logic-lex` `logic-form` `logic-parse` `logic-solve` `logic-engine` `logic-cond` `neurosym` `evidence` `exam` `exam-solvers` `lab` `quality` |
 | شیار درون‌آهیانه‌ای | دوطرفه | عدد و ریاضی | `mathx` `wordmath` |
 | قشر حرکتی و مخچه (پاها) | دوطرفه | کدنویسی: تبدیل قصد به اجرا | `coder` `coder-lib` `coder-site` `coder-projects` `coder-fix` `canvas` |
-| شبکه‌ی فهم گفتمان | دوطرفه | خلاصه و زنجیره‌ی علت | `condense` |
+| شبکه‌ی فهم گفتمان | دوطرفه | خلاصه و زنجیره‌ی علت | `condense` `discourse` |
 | قشر بینایی و ناحیه‌ی خواندن | غالباً چپ | فایل، کتاب، OCR | `attach` `book` `reader` `file-intent` `focus` `ocr-switch` `sources` `sources-ui` `chat-files` `chat-book` `semantic` `bm25` |
 | هیپوکامپ | دوطرفه | حافظه و مرور فعال | `memory` `memory-manager` `memory-samples` `idb-store` `session-memory` `conversation` `conversation-manager` `storage` `memory-size` `fusion` `learn` `editor` `study` |
 | بادامه | دوطرفه | بازتاب ایمنی | `safety` |
@@ -81,6 +81,39 @@
 GitHub Pages، بدون build. آزمون‌ها: `for f in test*.js; do node "$f"; done` · تصویر نقشه: `node gen-map.js`
 
 ## تاریخچه‌ی نسخه‌ها · Version history
+
+### نسخه ۳۸ · v38
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| عبارت حسابی دیگر به دسته‌بند ترکیبیات یا حافظه نمی‌رود · Arithmetic no longer misrouted | «۲۴*۱۷ چند است» جواب C(24,17) می‌داد · It returned C(24,17) |
+| بیان‌های غیرمستقیم خطر؛ واژه‌ی «تعریف/آمار» جمله‌ی اول‌شخص را خاموش نمی‌کند · Safety phrasing | چند بیان آشکار بی‌پاسخ می‌ماند · Clear statements were missed |
+| پیوند منبع جواب وب نمایش داده می‌شود · Web source links shown | پیش از نمایش حذف می‌شد · Dropped before display |
+| درس دستور زبان دیگر پرسش‌های «کدام … را» را نمی‌قاپد · Grammar lessons stop hijacking | |
+| سلام یا گلایه‌ی پیش از پرسش جدا می‌شود؛ نام ماندگار و «آ» سالم؛ «پیام سوم» · Greeting, name, ordinals | |
+| گیرنده و رویدادهای پاراگراف؛ سطر فهرست از خلاصه حذف؛ متن بسیار بلند مثل فایل · Paragraph, TOC, long paste | |
+| مسیر مغز بر اساس موتور پاسخ‌دهنده؛ «undefined» نقشه؛ شماره‌ی نسخه · Trace label, map, version | |
+
+سنجش · Evaluation: `e2e/e2e.py` (۴۵ آزمون تعاملی در کروم): پیش از اصلاح ۲۸، پس از آن ۴۵. این مجموعه آزمون توسعه است. `e2e/holdout.js` (۲۸ مورد دیده‌نشده): نسخه‌ی ۳۷ دوازده، نسخه‌ی ۳۸ در نخستین اجرا ۲۶؛ دو خطای باقی‌مانده (هر دو ایمنی) سپس اصلاح شد. وب با پاسخ شبیه‌سازی‌شده آزموده شده، نه اینترنت واقعی؛ OCR، ترجمه‌ی آنلاین و PDF آزموده نشده‌اند.
+*45 browser tests: 28 before, 45 after (development set). Unseen set of 28: 12 on v37, 26 on the first v38 run.*
+
+### نسخه ۳۵ · v35
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| زیردستیار صرف و نحو (fa-syntax.js): نهاد، گزاره، نقش‌ها، صفت، فعل، مضاف‌الیه · Morphology and syntax agent | دستور زبان قبلی «می‌خواند» را گذشته می‌گرفت و صفتِ نهاد را به مفعول می‌چسباند · Tense and role errors |
+| زیردستیار ریاضی و منطق روی متن (fa-calc.js) · Arithmetic and deduction agent | پرسش ترکیبی جواب نداشت · Combined questions were unanswered |
+| پیام «پاراگراف:» اول به دستیار پاراگراف می‌رسد · Paragraph messages are routed first | ماژول‌های دیگر آن را می‌قاپیدند · Other modules intercepted them |
+
+سنجش · Evaluation: `test-sarf30.js` آزمون توسعه است (۳۰/۳۰). آخرین مجموعه‌ی دیده‌نشده پیش از اصلاح: ۱۵ درست، ۷ «نمی‌دانم»، ۸ غلط از ۳۰.
+*Development set 30/30; last unseen set of 30 before fixes: 15 correct, 7 abstained, 8 wrong.*
+
+### نسخه ۳۴ · v34
+| تغییر · Change | دلیل · Reason |
+|---|---|
+| دستیار پاراگراف بازنویسی شد: سردستیار (fa-para.js) و خواننده (para-read.js) · Paragraph comprehension rebuilt | موتور قبلی روی ۳۰ پرسش تازه ۹ پاسخ درست داشت · The previous engine answered 9 of 30 new questions |
+| پاراگرافِ دارای «سپس» دیگر دو پیام نمی‌شود · Paragraphs are no longer split | پاسخ در برنامه خراب می‌شد · It broke answers in the app |
+
+سنجش · Evaluation: `test-meaning30.js` آزمون توسعه است (۳۰/۳۰). روی متن‌های دیده‌نشده (۳۰ پرسش) ۱۶ درست، ۱۲ «نمی‌دانم»، ۲ غلط؛ موتور قبلی ۱۱ درست، ۴ غلط. قاعده‌محور است و درک آزاد معنا ندارد.
+*Development set 30/30; blind set of 30: 16 correct, 12 abstained, 2 wrong (previous engine: 11 correct, 4 wrong).*
 
 ### نسخه ۲۸ · v28
 | تغییر · Change | دلیل · Reason |

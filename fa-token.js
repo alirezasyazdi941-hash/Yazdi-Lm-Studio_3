@@ -5,7 +5,7 @@
   /* ---- ۱) گفتاری ← نوشتاری (فقط موارد بی‌ابهام) ---- */
   const SPOKEN = { 'اگه': 'اگر', 'رو': 'را', 'چیه': 'چیست', 'کیه': 'کیست', 'میشه': 'می‌شود', 'نمیشه': 'نمی‌شود', 'میره': 'می‌رود', 'نمیره': 'نمی‌رود', 'بارون': 'باران', 'خونه': 'خانه', 'دیگه': 'دیگر', 'اونا': 'آنها', 'اینا': 'اینها', 'میده': 'می‌دهد', 'نمیده': 'نمی‌دهد', 'میکنه': 'می‌کند', 'نمیکنه': 'نمی‌کند' };
   // «ببارِه / می‌کنه» ← «ببارد / می‌کند» (فقط بن‌های پرکاربرد)
-  const SPOKEN_VERB = /(^|\s)((?:ن?می[\s\u200c]?|ب)(?:بار|خوان|کن|شو|دان|خور|زن|ساز|گیر|مان|رس|بین|نویس|خر))ه(?=$|[\s.,،؟?!])/g;
+  const SPOKEN_VERB = /(^|\s)((?:ن?می[\s\u200c]?|ب)(?:بار|خوان|کن|شو|دان|خور|زن|ساز|گیر|مان|رس|بین|نویس|خر))[\u064E-\u0652]?ه(?=$|[\s.,،؟?!])/g;
   const colloquial = s => String(s).replace(SPOKEN_VERB, '$1$2د').replace(/[^\s.,،؛;:!؟?«»()]+/g, w => Object.hasOwn(SPOKEN, w) ? SPOKEN[w] : w);
 
   /* ---- ۲) واژگان دستوری ---- */
@@ -31,20 +31,21 @@
     else if (/^ن.{2,}/.test(s) && known(s.slice(1))) s = s.slice(1), neg = true;
     else if (/^ب.{2,}/.test(s) && PRESENT.test(s.slice(1))) s = s.slice(1), mood = 'التزامی';
     const past = PAST.has(s) || (/(م|ی|یم|ید|ند)$/.test(s) && PAST.has(s.replace(/(م|ی|یم|ید|ند)$/, '')));
-    if (!past && !PRESENT.test(s) && !mood) return null;
+    if (!past && !FULL.test(s)) return null;
     const stem = past ? (PAST.has(s) ? s : s.replace(/(م|ی|یم|ید|ند)$/, '')) : s.replace(/ند$/, 'د');
     return { stem, neg, past, mood };
   }
-  const known = s => PAST.has(s) || PRESENT.test(s);
+  const FULL = new RegExp(PRESENT.source.replace(/\$$/, '') + '(م|ی|د|یم|ید|ند)?$');
+  const known = s => PAST.has(s) || FULL.test(s);
 
   /* ---- ۴) توکن‌سازی ---- */
-  const prep = s => colloquial(s).normalize('NFKC').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[آأإ]/g, 'ا').replace(/[\u064B-\u065F\u0640]/g, '')
-    .replace(/(^|\s)(ن?می)[\s\u200c]+/g, '$1$2').replace(/[\s\u200c]+(هایی|های|ها|ترین|تر)(?=$|[\s.،؟?!:])/g, '‌$1');
+  const prep = s => colloquial(s).normalize('NFKC').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[\u064B-\u065F\u0640]/g, '')
+    .replace(/(^|\s)(ن?می)[\s\u200c]+/g, '$1$2\u200c').replace(/[\s\u200c]+(هایی|های|ها|ترین|تر)(?=$|[\s.،؟?!:])/g, '‌$1');
   function word(text) {
     const feats = [];
-    let lemma = text.replace(/\u200c/g, ' ');
+    let lemma = text.replace(/\u200c/g, ' ').replace(/[آأإ]/g, 'ا');
     if (POS.has(lemma)) return { text, type: 'واژه', pos: POS.get(lemma), lemma, feats };
-    const v = verb(lemma.replace(/ /g, ''));
+    const v = /^ن?می[^ ]/.test(lemma) && !text.includes('\u200c') && !/(م|ی|د|یم|ید|ند)$/.test(lemma) ? null : verb(lemma.replace(/ /g, ''));
     if (v) return { text, type: 'واژه', pos: 'فعل', lemma: v.stem, feats: [v.past ? 'گذشته' : 'حال', v.mood, v.neg ? 'منفی' : ''].filter(Boolean) };
     let m;
     if ((m = /^(.{2,}?) ?(هایی|های|ها)(یش|یم|یت|شان|تان|مان)?$/.exec(lemma))) lemma = m[1], feats.push('جمع', ...(m[3] ? ['ضمیر پیوسته: ' + m[3]] : []));
@@ -52,10 +53,24 @@
     else if (/.{3,}گان$/.test(lemma)) lemma = lemma.replace(/گان$/, 'ه'), feats.push('جمع');
     return { text, type: 'واژه', pos: feats.some(f => f.startsWith('برت')) ? 'صفت' : 'اسم/صفت', lemma, feats };
   }
+  const SPECIAL = /https?:\/\/[^\s،]+[^\s،.]|[\w.+-]+@[\w-]+(?:\.\w+)+|[0-9۰-۹]+(?:[\/:][0-9۰-۹]+)+|[A-Za-z]+(?:-?[0-9]+)+|[A-Za-z]+-[A-Za-z0-9]+/.source;
+  const SPLIT = new RegExp(SPECIAL + '|' + /[0-9۰-۹]+(?:[.٫][0-9۰-۹]+)?|[\p{L}\p{M}\u200c]+|[^\s\p{L}0-9۰-۹]/u.source, 'gu');
+  const FULLSPECIAL = new RegExp('^(?:' + SPECIAL + ')$');
+  /* «کتابم» ← کتاب + ضمیر پیوسته، فقط وقتی واژگان پایه را خیلی بیشتر دیده باشد */
+  function clitic(t) {
+    const m = /^(.{3,})(م|ت|ش)$/.exec(t.text), V = m && root.FaTokenizer?.lexicon();
+    if (V && t.pos === 'اسم/صفت' && (V.get(m[1]) || 0) > 5 * (V.get(t.text) || 0) + 3) t.lemma = m[1], t.feats.push('ضمیر پیوسته: ' + m[2]);
+    return t;
+  }
   function tokenize(input) {
-    return (prep(input).match(/[0-9۰-۹]+(?:[.٫][0-9۰-۹]+)?|[\p{L}\u200c]+|[^\s\p{L}0-9۰-۹]/gu) || []).map(t =>
-      /^[0-9۰-۹]/.test(t) ? { text: t, type: 'عدد', pos: 'عدد', lemma: t, feats: [] }
-        : /^\p{L}/u.test(t) ? word(t) : { text: t, type: 'نشانه', pos: 'نشانه', lemma: t, feats: [] });
+    const out = (prep(input).match(SPLIT) || []).map(t =>
+      FULLSPECIAL.test(t) ? { text: t, type: 'ویژه', pos: 'نشانی/کد/تاریخ', lemma: t, feats: [] }
+        : /^[0-9۰-۹]/.test(t) ? { text: t, type: 'عدد', pos: 'عدد', lemma: t, feats: [] }
+        : /^\p{L}/u.test(t) ? clitic(word(t)) : { text: t, type: 'نشانه', pos: 'نشانه', lemma: t, feats: [] });
+    /* «نخواهم رفت» یک فعل است */
+    for (let i = out.length - 2; i >= 0; i--) if (/^ن?خواه/.test(out[i].text) && PAST.has(out[i + 1].lemma))
+      out.splice(i, 2, { text: out[i].text + ' ' + out[i + 1].text, type: 'واژه', pos: 'فعل', lemma: out[i + 1].lemma, feats: ['آینده', ...(out[i].text[0] === 'ن' ? ['منفی'] : [])] });
+    return out;
   }
   const table = text => tokenize(text).map((t, i) => `${i + 1}. «${t.text}» — ${t.pos}${t.lemma !== t.text ? ' ، ریشه: ' + t.lemma : ''}${t.feats.length ? ' ، ' + t.feats.join(' ، ') : ''}`).join('\n');
 

@@ -39,7 +39,7 @@
       .replace(/تقسیم بر|÷/g, '/').replace(/به توان/g, '^').replace(/٫/g, '.').replace(/[٬,]/g, '');
     let p = /(\d+(?:\.\d+)?)\s*(?:درصد|%|٪)\s*(?:از)?\s*(\d+(?:\.\d+)?)/.exec(t);
     if (p) return { text: `${p[1]}٪ از ${p[2]} می‌شود **${calc(p[1] + '*' + p[2] + '/100')}**`, steps: ['مسئله درصد است', `${p[2]} × ${p[1]} ÷ 100`] };
-    t = t.replace(/حساب کن|چند میشه|چند می شود|چنده|حاصل|[=؟?]/g, '').trim();
+    t = t.replace(/(را )?حساب (کن|کنید)|(چند|چقدر)[\s\u200c]*(می[\s\u200c]*)?(شود|شه|است|هست)|چنده|چقدره|می[\s\u200c]*شود چند|برابر است با چند|حاصل(ِ| عبارت)?|[=؟?]/g, '').trim();
     if (!/^[\d\s+\-*/^().]+$/.test(t) || !/\d\s*[+\-*/^]/.test(t)) return null;
     try { const v = calc(t); return { text: `جواب: **${v}**`, steps: ['عبارت ریاضی تشخیص داده شد', 'ترتیب عملیات: پرانتز، توان، ضرب و تقسیم، جمع و تفریق', `${t} = ${v}`] }; }
     catch (e) { return { text: e.message === 'zero' ? 'تقسیم بر صفر تعریف نشده است.' : 'این عبارت کامل نیست؛ پرانتزها و عملگرها را چک کن.', steps: ['محاسبه متوقف شد'] }; }
@@ -85,7 +85,7 @@
   }
 
   function tryDate(q) {
-    if (!/امروز|تاریخ(?!چه| هوش)|ساعت چند/.test(norm(q)) || norm(q).length > 45) return null;
+    if (!/امروز.*(چندم|چندمه|چه روز|چند ?شنبه|تاریخ)|تاریخ(?!چه| هوش)|ساعت چند/.test(norm(q)) || norm(q).length > 45) return null;
     const d = new Date(), f = (l, o) => new Intl.DateTimeFormat(l, o || { dateStyle: 'full' }).format(d);
     if (/ساعت/.test(q)) return { text: 'ساعت **' + f('fa-IR', { timeStyle: 'short' }) + '**', steps: ['خواندن ساعت دستگاه'] };
     return { text: `شمسی: **${f('fa-IR-u-ca-persian')}**\nقمری: **${f('fa-IR-u-ca-islamic-umalqura')}** (تقریبی)\nمیلادی: **${f('en-GB')}**`, steps: ['خواندن تاریخ دستگاه', 'تبدیل به سه تقویم'] };

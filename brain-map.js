@@ -1,7 +1,7 @@
 /* پوست ← نقاشی نقشه‌ی مغز (SVG) از روی anatomy.js. نمای بالا: جلو بالا، چپِ تصویر نیم‌کره‌ی چپ. */
 (function (root) {
   const A = typeof module !== 'undefined' && module.exports ? require('./anatomy.js') : root.Anatomy;
-  const SHORT = { frontal: 'برنامه‌ریزی', language: 'زبان و دستور', prosody: 'لحن و داستان', logic: 'منطق', math: 'ریاضی', motor: 'کدنویسی (پاها)', discourse: 'فهم و خلاصه', vision: 'خواندن', memory: 'حافظه', amygdala: 'ایمنی', thalamus: 'مسیریاب', callosum: 'جسم پینه‌ای', heart: 'قلب: وب و داده', skin: 'پوست: ظاهر' };
+  const SHORT = { cingulate: 'پایش خطا', frontal: 'برنامه‌ریزی', language: 'زبان و دستور', prosody: 'لحن و داستان', logic: 'منطق', math: 'ریاضی', motor: 'کدنویسی (پاها)', discourse: 'فهم و خلاصه', vision: 'خواندن', memory: 'حافظه', amygdala: 'ایمنی', thalamus: 'مسیریاب', callosum: 'جسم پینه‌ای', heart: 'قلب: وب و داده', skin: 'پوست: ظاهر' };
   const THEMES = {
     cinema: { bg: '#05060d', brain: '#10132a', edge: '#6d5efc', text: '#eef0ff', nerve: '#38e1ff', blood: '#ff3d6e', left: '#38bdf8', right: '#f472b6', both: '#a78bfa', body: '#fb7185', glow: true },
     minimal: { bg: '#ffffff', brain: '#f6f7f9', edge: '#c9ced8', text: '#171a21', nerve: '#2563eb', blood: '#dc2626', left: '#2563eb', right: '#c2410c', both: '#475569', body: '#be123c', glow: false }

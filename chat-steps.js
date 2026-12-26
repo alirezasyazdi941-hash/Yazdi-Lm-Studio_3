@@ -51,7 +51,8 @@
       taught: bot.memory.taught.filter(t => !t.note)
     });
     function fusion({ raw }) {
-      if (WEB.match(raw.trim())) return null;
+      /* عبارت حسابی «مقدمه‌ی منطقی» نیست */
+      if (WEB.match(raw.trim()) || window.AYLM?.tryMath(raw)) return null;
       const forced = window.Fusion?.command(raw);
       const reply = window.Fusion?.answer(forced || raw, fusionData(), { force: !!forced });
       return reply ? { reply, finish: 'web' } : null;
@@ -61,7 +62,7 @@
     async function reader({ raw }) {
       const key = s => HYB.norm(String(s).replace(/[؟?!.]/g, '')).trim();
       if (WEB.match(raw.trim()) || bot.memory.taught.some(t => !t.note && key(t.q) === key(raw))) return null;
-      const reply = window.Storage_?.match(raw) ? await window.Storage_.build() : await window.Reader?.handle(raw);
+      const reply = window.FreeChat?.handle(raw) || (window.Storage_?.match(raw) ? await window.Storage_.build() : await window.Reader?.handle(raw));
       return reply ? { reply, finish: 'web' } : null;
     }
 
@@ -182,10 +183,26 @@
         catch (e) { r = { text: 'به مدل بزرگ وصل نشدم (' + e.message + '). آدرس، کلید یا اینترنت را چک کن.', src: 'خطا', steps: ['درخواست ناموفق'] }; }
         w.remove();
       }
+      /* آخرین تلاش: شاید روتر زیربخشی بشناسد که زنجیره به آن نرسیده */
+      if (r?.unknown && !command) r = window.Hub?.dispatch(q) || r;
       return { reply: r, finish: 'main' };
     }
 
     /** ترجمه‌ی کامل سند و دستورهایش؛ پیش از مترجم جمله */
+    /** پیام «پاراگراف: …» فقط از همان متن جواب می‌گیرد؛ موتورهای دیگر نباید آن را بقاپند */
+    function paragraph({ raw }) {
+      const reply = /^\s*(پاراگراف|متن)\s*:/.test(raw) && window.FaPara?.solve(raw);
+      return reply ? { reply, finish: 'agent' } : null;
+    }
+
+    /** متن خیلی بلندِ بدون درخواست: مثل فایل نگه داشته می‌شود و موتورهای دیگر رویش اجرا نمی‌شوند */
+    function paste({ raw }) {
+      const ends = raw.slice(0, 120) + ' ' + raw.slice(-120);
+      if (raw.length < 3000 || !window.Reader?.setFile || /^\s*[^\n]{0,30}:/.test(raw) || /[؟?]\s*$/.test(raw) || /```|[{};]\s*\n|خلاصه|ترجمه|حل کن|بررسی|فیکس|خطا|توضیح/.test(ends)) return null;
+      window.Reader.setFile('متن چسبانده‌شده', raw);
+      return { reply: { text: `متن بلندت را گرفتم (${raw.length.toLocaleString('fa')} نویسه). بنویس «خلاصه کن» یا درباره‌اش سؤال بپرس.`, src: 'خواننده', steps: ['نگه‌داشتن متن برای خواندن'], confidence: 0.95 }, finish: 'web' };
+    }
+
     async function documents({ raw }) {
       const c = docs && DocTranslate.parse(raw);
       return c ? { reply: await docs.command(c), finish: 'web' } : null;
@@ -200,7 +217,13 @@
       return reply ? { reply, finish: 'web' } : null;
     }
 
-    return [documents, greeting, recall, study, advisor, reader, fusion, experts, planner, assistants, why, basics, web, reasoning];
+    /** روتر مرکزی: هر پیام را ثبت می‌کند و فرمان‌های کد و سیستم را مستقیم می‌فرستد */
+    function hub({ raw }) {
+      const reply = window.Hub?.handle(raw);
+      return reply ? { reply, finish: 'agent', art: !!reply.art } : null;
+    }
+
+    return [hub, paragraph, documents, paste, greeting, recall, study, advisor, reader, fusion, experts, planner, assistants, why, basics, web, reasoning];
   }
 
   root.ChatSteps = { create };
